@@ -50,7 +50,7 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 .rec .dot{width:9px;height:9px;border-radius:50%;background:var(--loss);display:inline-block;margin-right:6px;animation:blink 1s steps(2) infinite}
 @keyframes blink{50%{opacity:0}}
 .rec span{opacity:.72}
-.worth{position:absolute;left:24px;top:104px;font-family:var(--mono)}
+.worth{position:absolute;left:24px;top:104px;font-family:var(--mono);transition:top .5s cubic-bezier(.2,.7,.2,1)}
 .worth small{display:block;font-size:13px;opacity:.7;margin-bottom:6px}
 .worth b{display:block;font-family:var(--sans);font-weight:500;letter-spacing:-.04em;font-size:clamp(40px,min(5.4vw,8vh),84px);line-height:.9;color:var(--loss)}
 .worth b.up{color:var(--gain)}
@@ -78,7 +78,7 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 .copy article.on{opacity:1;visibility:visible;transition:opacity .4s .1s}
 .copy time{display:inline-block;font-family:var(--mono);font-size:13px;padding:5px 12px;border:1px solid #ffffff40;border-radius:999px;margin-bottom:16px}
 .copy h1,.copy h2{font-size:clamp(34px,min(4.8vw,7.4vh),80px);margin-bottom:16px}
-.copy p{color:#c4c8db;font-size:17px;margin:0}
+.copy p{color:#d6d9e8;font-size:clamp(17px,1.25vw,19px);line-height:1.5;margin:0}
 .copy .neg{color:var(--loss)}.copy .pos{color:var(--gain)}
 .log{position:relative;width:min(420px,46%);border-radius:16px;padding:12px 16px;font-family:var(--mono);font-size:13px;line-height:1.6;color:#eef0ff;background:linear-gradient(140deg,rgba(150,165,255,.22),rgba(60,70,190,.07) 55%,rgba(150,165,255,.13));border:1px solid rgba(175,185,255,.55);box-shadow:0 0 26px rgba(80,100,255,.35),inset 0 0 22px rgba(140,155,255,.16),inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);transform:perspective(900px) rotateY(-8deg);animation:logbob 6s ease-in-out infinite;transition:opacity .4s}
 @keyframes logbob{50%{transform:perspective(900px) rotateY(-8deg) translateY(-6px)}}
@@ -120,6 +120,16 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 @keyframes eq{0%,100%{height:3px}50%{height:12px}}
 @keyframes sndp{0%,100%{box-shadow:0 0 14px rgba(143,151,255,.25),inset 0 1px 0 rgba(255,255,255,.3)}50%{box-shadow:0 0 30px rgba(143,151,255,.6),inset 0 1px 0 rgba(255,255,255,.3)}}
 @media(prefers-reduced-motion:reduce){.snd .eq i,.snd{animation:none!important}}
+.zimp{position:absolute;left:50%;top:84px;transform:translate(-50%,-8px);width:min(560px,calc(100% - 32px));z-index:5;opacity:0;pointer-events:none;transition:opacity .45s,transform .45s;padding:14px 18px 15px;border-radius:18px;color:#fff;font-family:var(--sans);background:linear-gradient(160deg,rgba(40,52,44,.72),rgba(14,20,18,.62));border:1px solid rgba(150,230,170,.42);box-shadow:0 18px 50px rgba(0,0,0,.35),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(14px) saturate(1.3);-webkit-backdrop-filter:blur(14px) saturate(1.3)}
+.zimp.on{opacity:1;transform:translate(-50%,0)}
+.zimp p{margin:0 0 10px;font-size:clamp(15px,1.5vw,19px);line-height:1.3;letter-spacing:-.01em}
+.zimp p b{color:#7ee2a0;font-variant-numeric:tabular-nums}
+.zimp ul{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.zimp li{font:500 10px/1.25 var(--mono);color:#c9d6cd;letter-spacing:.02em}
+.zimp li b{display:block;font:600 clamp(15px,1.5vw,19px)/1.1 var(--sans);color:#fff;font-variant-numeric:tabular-nums;margin-bottom:3px}
+.zimp small{display:block;margin-top:9px;font:400 9.5px/1.3 var(--mono);color:#9fb0a6}
+@media(max-width:820px){.zimp{top:64px;padding:11px 13px}.zimp ul{grid-template-columns:repeat(2,minmax(0,1fr))}.zimp small{display:none}}
+@media(prefers-reduced-motion:reduce){.zimp{transition:none}}
 .zdock{position:fixed;right:18px;bottom:46px;z-index:60;display:flex;gap:8px;align-items:center}
 .zdock .snd{position:static}
 .skip{position:fixed;left:12px;top:-60px;z-index:200;padding:10px 16px;border-radius:999px;background:var(--blue);color:#fff;font:600 14px/1 var(--sans);text-decoration:none;transition:top .2s}
@@ -461,6 +471,26 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 </style>
 </head>
 <body>
+<script>
+addEventListener("DOMContentLoaded", () => { /* the pile counter: how many restaurants it takes, and what they save */
+  const box = document.getElementById("zimp"), el = k => document.getElementById(k);
+  const fmt = (v, u) => v >= 1e9 ? (v / 1e9).toFixed(v < 1e10 ? 2 : 1) + "B" + u : v >= 1e6 ? (v / 1e6).toFixed(v < 1e7 ? 2 : 1) + "M" + u : v >= 1e4 ? Math.round(v / 1e3) + "k" + u : Math.round(v).toLocaleString("en-US") + u;
+  let last = -1, on = false;
+  (function tick() {
+    const p = window.zwkPile || 0, st = document.querySelector(".story"), inS = st && scrollY < st.offsetTop + st.offsetHeight - innerHeight * .9;
+    const show = p > 0 && inS;
+    if (show !== on) { on = show; box.classList.toggle("on", on); }
+    const q = Math.round(p * 400) / 400;
+    if (on && q !== last) { last = q;
+      const n = Math.round(1000 * Math.pow(1000, q) / (q < .5 ? 10 : 1000)) * (q < .5 ? 10 : 1000);  /* 1,000 → 1,000,000 restaurants, rounded nicely */
+      const t = n * .66, usd = t * 1000 * 7.76, co2 = t * 2.5;
+      el("ziN").textContent = n.toLocaleString("en-US");
+      el("ziF").textContent = fmt(t, " t"); el("ziM").textContent = "$" + fmt(usd, ""); el("ziC").textContent = fmt(co2, " t"); el("ziK").textContent = fmt(co2 / 4.6, "");
+    }
+    requestAnimationFrame(tick);
+  })();
+});
+</script>
 <a class="skip" href="#impact">Skip the scroll story</a>
 <header>
   <a class="logo" id="logo" href="#top">ZERO‑WASTE KITCHEN</a>
@@ -473,6 +503,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
   <section class="story" id="story">
     <div class="sticky">
       <div class="frame" id="frame">
+        <div class="zimp" id="zimp" aria-live="off"><p>With just <b id="ziN">1,000</b> restaurants doing this, every year we keep:</p><ul><li><b id="ziF">660 t</b>food out of landfill</li><li><b id="ziM">$5.1M</b>saved on orders</li><li><b id="ziC">1,650 t</b>CO₂e not emitted</li><li><b id="ziK">359</b>cars off the road</li></ul><small>Per restaurant: 660 kg less waste a year (our sample kitchen, –31%) · $7.76/kg · 2.5 kg CO₂e/kg (FAO) · 4.6 t CO₂e per car (US EPA)</small></div>
         <div class="cream" id="cream" aria-hidden="true"></div>
         <canvas id="gl" aria-hidden="true"></canvas><p class="glmsg" role="status">3D is switched off in this browser. Restart the browser, or turn on hardware acceleration in its settings, then reload.</p><div class="shockF" id="shockF" aria-hidden="true"></div>
         <div class="vign"></div>
@@ -924,6 +955,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     if (wl >= 0) { const left = 1.05 * (1 - wl); money.textContent = left < .005 ? "0 t" : left.toFixed(2) + "B t"; money.classList.toggle("up", wl > .97); }
     else { money.textContent = (v < 0 ? "–$" : "+$") + Math.abs(v).toFixed(2); money.classList.toggle("up", v >= 0); }
     if (moneyL) moneyL.textContent = wl >= 0 ? "food wasted per year" : "value of these bananas";
+    { /* keep the big number right above the story text, not stranded at the top of a tall screen */
+      const wEl = moneyL && moneyL.parentNode, art = arts[step];
+      if (wEl && art && innerWidth > 820) { const fr = frameD.getBoundingClientRect(), ar = art.getBoundingClientRect(), wh = wEl.offsetHeight;
+        const top = Math.max(104, Math.round(ar.top - fr.top - wh - 22)); if (top !== wEl._top) { wEl._top = top; wEl.style.top = top + "px"; } }
+      else if (wEl && wEl._top) { wEl._top = 0; wEl.style.top = ""; } }
     const sec = 59 - Math.floor(time * 2) % 60;
     clock.textContent = S[step].clock + (step < N - 1 ? ":" + String(sec).padStart(2, "0") : "");
     const speed = Math.abs(target - T);
@@ -1097,7 +1133,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     requestAnimationFrame(loop);
     const ldt = Math.min(.1, Math.max(0, (now - (loop.last || now)) / 1000)); loop.last = now;
     if (reduce) T = target;
-    else { const d = target - T; T = Math.abs(d) > 1.2 ? target - Math.sign(d) * 1.2 : T + d * (1 - Math.exp(-ldt * 11)); if (Math.abs(target - T) < .002) T = target; }
+    else { const d = target - T; T = Math.abs(d) > 1.2 ? target - Math.sign(d) * 1.1 : T + d * (1 - Math.exp(-ldt * 11));  /* 1.1 < 1.2, so a big jump can never get stuck at the cap (float rounding kept it there) */ if (Math.abs(target - T) < .002) T = target; }
     ui(T, now / 1000);
     if (gl) { const fb = frameBox.getBoundingClientRect(); if (fb.bottom > 0 && fb.top < innerHeight) gl(T, now / 1000); }
   }
