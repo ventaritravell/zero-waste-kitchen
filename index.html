@@ -1002,7 +1002,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
   const frameBox = $("frame");
   function loop(now) {
     requestAnimationFrame(loop);
-    T = reduce ? target : T + (target - T) * .1;
+    const ldt = Math.min(.1, Math.max(0, (now - (loop.last || now)) / 1000)); loop.last = now;
+    if (reduce) T = target;
+    else { const d = target - T; T = Math.abs(d) > 1.2 ? target - Math.sign(d) * 1.2 : T + d * (1 - Math.exp(-ldt * 11)); if (Math.abs(target - T) < .002) T = target; }
     ui(T, now / 1000);
     if (gl) { const fb = frameBox.getBoundingClientRect(); if (fb.bottom > 0 && fb.top < innerHeight) gl(T, now / 1000); }
   }
@@ -1331,12 +1333,17 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     const wood = std(0xffffff, .78, 0, { map: woodTex });
     const crateScene = new R.Group();
     const crate = new R.Group();
-    for (let i = 0; i < 3; i++) for (const z of [-1, 1]) { const s = new R.Mesh(new R.BoxGeometry(4.2, .3, .08), wood); s.position.set(0, .25 + i * .4, z); crate.add(s); }
-    for (let i = 0; i < 3; i++) for (const x of [-2.1, 2.1]) { const s = new R.Mesh(new R.BoxGeometry(.08, .3, 2), wood); s.position.set(x, .25 + i * .4, 0); crate.add(s); }
+    for (let i = 0; i < 2; i++) for (const z of [-1, 1]) { const s = new R.Mesh(new R.BoxGeometry(4.2, .26, .08), wood); s.position.set(0, .22 + i * .34, z); crate.add(s); }
+    for (let i = 0; i < 2; i++) for (const x of [-2.1, 2.1]) { const s = new R.Mesh(new R.BoxGeometry(.08, .26, 2), wood); s.position.set(x, .22 + i * .34, 0); crate.add(s); }
     for (let i = 0; i < 6; i++) { const s = new R.Mesh(new R.BoxGeometry(4.2, .06, .3), wood); s.position.set(0, .05, -.85 + i * .34); crate.add(s); }
-    for (const x of [-2.07, 2.07]) for (const z of [-.97, .97]) { const p = new R.Mesh(new R.BoxGeometry(.16, 1.2, .16), wood); p.position.set(x, .55, z); crate.add(p); }
+    for (const x of [-2.07, 2.07]) for (const z of [-.97, .97]) { const p = new R.Mesh(new R.BoxGeometry(.16, .76, .16), wood); p.position.set(x, .38, z); crate.add(p); }
     crateScene.add(crate);
-    const freshBunch = bunch(banMat); centre(freshBunch); freshBunch.scale.setScalar(.95); freshBunch.position.y += .12; crateScene.add(freshBunch);
+    const freshBunch = bunch(banMat); centre(freshBunch); crateScene.add(freshBunch);
+    { /* fit the bunch inside the crate: within the side slats, resting on the floor boards */
+      freshBunch.updateMatrixWorld(true); const bb = new R.Box3().setFromObject(freshBunch), sz = bb.getSize(V(0, 0, 0));
+      const k = Math.min(1.05, 3.7 / sz.x, 1.7 / sz.z); freshBunch.scale.multiplyScalar(k);
+      freshBunch.updateMatrixWorld(true); const b2 = new R.Box3().setFromObject(freshBunch), c2 = b2.getCenter(V(0, 0, 0));
+      freshBunch.position.x -= c2.x; freshBunch.position.z -= c2.z; freshBunch.position.y += .09 - b2.min.y; }
     scene_(crateScene, 4, 0, .95);
 
     /* 3: blender */
@@ -1910,16 +1917,18 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
         if (!m.isMesh || !m.visible || m.userData.nofit) return;
         const p = m.geometry.attributes.position, step = Math.max(1, (p.count / 160) | 0);
         for (let i = 0; i < p.count; i += step) {
-          cv.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).project(camera);
+          cv.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).project(camera); if (cv.z > 1 || cv.z < -1) continue;
           const sx = (cv.x + 1) / 2 * W, sy = (1 - cv.y) / 2 * H;
           if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
         }
       });
       return { x0, y0, x1, y1, min: box3.min.clone(), max: box3.max.clone() };
     }
+    const bad = r => !(isFinite(r.x0) && isFinite(r.x1) && isFinite(r.y0) && isFinite(r.y1)) || r.x1 - r.x0 > W * 12 || r.y1 - r.y0 > H * 12 || r.x1 < -W * 3 || r.x0 > W * 4 || r.y1 < -H * 3 || r.y0 > H * 4;
     function fit(o, k) {
       const z = zone(); let r = rectOf(o.g, o.s);
-      if (o.focus) { const f = o.focus(); if (f.a > .002) { const q = rectOf(f.obj); r = { x0: lerp(r.x0, q.x0, f.a), y0: lerp(r.y0, q.y0, f.a), x1: lerp(r.x1, q.x1, f.a), y1: lerp(r.y1, q.y1, f.a) }; } }
+      if (bad(r)) { fitS = 1; world.scale.setScalar(1); world.position.set(0, 0, 0); world.updateMatrixWorld(true); r = rectOf(o.g, o.s); if (bad(r)) return; k = Math.max(k, .5); }
+      if (o.focus) { const f = o.focus(); if (f.a > .002) { const q = rectOf(f.obj); if (!bad(q)) r = { x0: lerp(r.x0, q.x0, f.a), y0: lerp(r.y0, q.y0, f.a), x1: lerp(r.x1, q.x1, f.a), y1: lerp(r.y1, q.y1, f.a) }; } }
       const sw = z.x1 - z.x0, sh = Math.max(80, z.y1 - z.y0), bw = r.x1 - r.x0, bh = r.y1 - r.y0;
       const ratio = Math.max(bw / sw, bh / sh) || 1;
       fitS = clamp(fitS * (1 + (.86 / ratio - 1) * k), .05, 6);
@@ -1962,7 +1971,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 
       let best = 0;
       for (const o of objs) {
-        const v = o.vf ? o.vf(t) : clamp(1 - Math.max(0, Math.abs(t - o.c) - o.hold) * 1.9, 0, 1);
+        const v = o.vf ? o.vf(t) : clamp(1 - Math.max(0, Math.abs(t - o.c) - o.hold) * 2.6, 0, 1);
         o.v = v; o.g.visible = v > .002;
         if (v > best) { best = v; activeO = o; }
         if (!o.g.visible) continue;
@@ -2060,7 +2069,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 
       pipe.classList.toggle("nar", !wide);
       { const z = zone(); if (wide) z.y1 = H - 28; Object.assign(pipe.style, { left: z.x0 + "px", top: z.y0 + "px", width: (z.x1 - z.x0) + "px", height: Math.max(150, z.y1 - z.y0) + "px", right: "auto" }); }
-      if (first) { for (let i = 0; i < 60; i++) fit(activeO, .5); first = false; }
+      if (first) { for (let i = 0; i < 60; i++) fit(activeO, .5); first = false; fit.lastO = activeO; }
+      else if (activeO !== fit.lastO) { fit.lastO = activeO; fit.snap = 12; fit(activeO, .3); }
+      else if (fit.snap > 0) { fit.snap--; fit(activeO, .25); }
       else fit(activeO, .08);
 
       key.position.set(world.position.x + 5, world.position.y + 9, 6);
