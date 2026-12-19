@@ -279,6 +279,22 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 .flow3 li:nth-child(3) span{background:var(--blue);color:#fff}
 .flow3 b{display:block;font-weight:500;font-size:18px}
 .flow3 small{color:var(--soft);font-size:14px}
+.dpx{margin:6px 0 26px;padding:18px 18px 14px;border-radius:18px;background:#0e1018;color:#e6e9f7;box-shadow:inset 0 0 0 1px rgba(143,151,255,.25),0 18px 40px rgba(20,22,60,.18)}
+.dph{display:flex;justify-content:space-between;font:500 11px/1 var(--mono);color:#9aa0c0;text-transform:none}
+.dplive{color:var(--gain)}
+.dpn{display:grid;margin:12px 0 10px}
+.dpn b{font:400 clamp(40px,4.6vw,60px)/1 var(--sans);letter-spacing:-.04em;color:#fff;font-variant-numeric:tabular-nums}
+.dpn small{font:12px/1.4 var(--mono);color:var(--scan);margin-top:6px}
+.dprows{display:grid;gap:4px;font:12px/1.3 var(--mono);color:#b8bdd6;padding:10px 0;border-block:1px solid rgba(255,255,255,.08)}
+.dprows div{display:flex;justify-content:space-between}
+.dprows output{color:#fff;font-variant-numeric:tabular-nums}
+.dpsc{list-style:none;margin:12px 0 10px;padding:0;display:grid;gap:6px}
+.dpsc li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:rgba(255,255,255,.04);font:12px/1.2 var(--mono);color:#9aa0c0;opacity:.35;transition:opacity .5s,background .5s}
+.dpsc li b{font:600 15px/1 var(--sans);color:#fff;font-variant-numeric:tabular-nums}
+.dpsc li.on{opacity:1;background:rgba(143,151,255,.16)}
+.dpsc li:last-child.on{background:rgba(51,64,255,.35)}
+.dpnote{display:block;font-size:11.5px;line-height:1.45;color:#8a90ad}
+.why .dpc{color:var(--blue);font-weight:600}
 .timer{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px;color:var(--soft)}
 .timer i{width:8px;height:8px;border-radius:50%;background:var(--gain)}
 .kp{display:flex;flex-wrap:wrap;gap:16px 44px;margin-top:34px}
@@ -624,6 +640,21 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
           <li><span>±</span><div><b>You tweak anything</b><small>in the supplier's own pack sizes</small></div></li>
           <li><span>→</span><div><b>One tap sends it</b><small>straight to the supplier</small></div></li>
         </ul>
+        <div class="dpx" id="dpx" aria-label="Data behind the order">
+          <div class="dph"><span>Data behind this order</span><span class="dplive">● live</span></div>
+          <div class="dpn"><b id="dpBig">0</b><small id="dpUnit">data points · this kitchen · 1 week</small></div>
+          <div class="dprows">
+            <div><span>bin scans (camera)</span><output data-v="1904">0</output></div>
+            <div><span>delivery lines</span><output data-v="182">0</output></div>
+            <div><span>supplier prices</span><output data-v="332">0</output></div>
+          </div>
+          <ol class="dpsc">
+            <li data-v="2418"><span>1 kitchen · 1 week</span><b>2,418</b></li>
+            <li data-v="125736"><span>× 52 weeks</span><b>125,736</b></li>
+            <li data-v="125736000"><span>× 1,000 kitchens</span><b>125.7 million</b></li>
+          </ol>
+          <small class="dpnote">Every AI pick is checked against all of it. Yearly and 1,000-kitchen figures are a projection from one sample kitchen.</small>
+        </div>
         <div class="timer"><i></i>About 20 seconds per supplier</div>
         <div class="kp">
           <div><b class="bad">$318</b><span>thrown away last week</span></div>
@@ -845,13 +876,32 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     { n: "Vine tomatoes", u: "kg", pack: 2, price: 2.8, last: 20, ai: 18, why: "wasted 2 of 20 kg → −10%" },
     { n: "Oat milk", u: "L", pack: 1, price: 1.9, last: 30, ai: 29, why: "wasted 1.5 of 30 L → −5%" }
   ];
+  [612, 388, 540, 497, 381].forEach((v, i) => { if (items[i]) items[i].dp = v; });
   let q = items.map(x => x.ai), sentAt = "";
+  {
+    const box = $("dpx"), big = $("dpBig"), unit = $("dpUnit"), outs = [...box.querySelectorAll(".dprows output")], lis = [...box.querySelectorAll(".dpsc li")];
+    const units = ["data points · this kitchen · 1 week", "data points · this kitchen · 1 year", "data points · 1,000 kitchens · 1 year"];
+    const show = v => v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : Math.round(v).toLocaleString("en-US");
+    const tween = (from, to, ms, fn) => new Promise(r => { const t0 = performance.now(); const st = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - (1 - k) ** 3; fn(from + (to - from) * e); k < 1 ? requestAnimationFrame(st) : r(); }; requestAnimationFrame(st); });
+    let ran = false;
+    const run = async () => {
+      if (ran) return; ran = true;
+      if (reduce) { outs.forEach(o => o.textContent = (+o.dataset.v).toLocaleString("en-US")); lis.forEach(l => l.classList.add("on")); big.textContent = show(125736000); unit.textContent = units[2]; return; }
+      await tween(0, 1, 1400, k => { outs.forEach(o => o.textContent = Math.round(+o.dataset.v * k).toLocaleString("en-US")); big.textContent = show(2418 * k); });
+      lis[0].classList.add("on"); await new Promise(r => setTimeout(r, 600));
+      unit.textContent = units[1]; lis[1].classList.add("on"); await tween(2418, 125736, 1300, v => big.textContent = show(v));
+      await new Promise(r => setTimeout(r, 600));
+      unit.textContent = units[2]; lis[2].classList.add("on"); await tween(125736, 125736000, 1800, v => big.textContent = show(v));
+    };
+    const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { run(); io.disconnect(); } }), { threshold: .5 });
+    io.observe(box);
+  }
   const fmt = v => "$" + v.toFixed(2);
   const qty = (v, it) => (it.pack % 1 ? v.toFixed(1) : String(v));
   function drawOrder() {
     $("lines").innerHTML = items.map((it, i) => `<div class="ln"><div><b>${esc(it.n)}</b>${q[i] === it.ai ? '<span class="tag">AI pick</span>' : '<span class="tag ed">edited</span>'}</div>
       <div class="stp"><button type="button" data-i="${i}" data-d="-1" aria-label="Fewer ${esc(it.n)}">−</button><output>${qty(q[i], it)} <small>${esc(it.u)}</small></output><button type="button" data-i="${i}" data-d="1" aria-label="More ${esc(it.n)}">+</button></div>
-      <div class="lt">${fmt(q[i] * it.price)}</div><small class="why">last week ${qty(it.last, it)} ${esc(it.u)} · ${esc(it.why)}</small></div>`).join("");
+      <div class="lt">${fmt(q[i] * it.price)}</div><small class="why">last week ${qty(it.last, it)} ${esc(it.u)} · ${esc(it.why)} · <span class="dpc">from ${(it.dp || 0).toLocaleString("en-US")} data points</span></small></div>`).join("");
     const tot = q.reduce((s, v, i) => s + v * items[i].price, 0);
     const lastTot = items.reduce((s, it) => s + it.last * it.price, 0);
     $("tot").textContent = fmt(tot);
