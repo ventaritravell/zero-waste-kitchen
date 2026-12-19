@@ -225,10 +225,25 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 .swoosh{position:absolute;right:0;top:40px;width:min(34vw,460px);height:min(40vw,520px);pointer-events:none}
 .intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:64px}
 .intro p{font-size:clamp(18px,1.6vw,22px);line-height:1.45}
-.term{background:var(--blue);color:#fff;border-radius:22px;padding:26px;font-family:var(--mono);font-size:14px;line-height:1.7;min-height:250px}
-.term .hd{color:#e4e6ff;margin-bottom:12px}
+/* the weekly report: the same "intelligent glass" as the AI panels in the story, on a dark core so it reads on the light page */
+.term{position:relative;isolation:isolate;overflow:hidden;color:#eef0ff;border-radius:22px;padding:24px 26px 26px;font-family:var(--mono);font-size:14px;line-height:1.7;min-height:250px;
+  background:linear-gradient(140deg,rgba(150,165,255,.26),rgba(70,80,200,.07) 55%,rgba(150,165,255,.16)),radial-gradient(120% 90% at 85% 0%,#2a32b8 0,#151a5c 45%,#0b0d24 100%);
+  border:1px solid rgba(175,185,255,.6);box-shadow:0 0 34px rgba(80,100,255,.45),0 30px 70px -30px rgba(27,31,90,.6),inset 0 0 26px rgba(140,155,255,.2),inset 0 1px 0 rgba(255,255,255,.45)}
+.term::before{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.09) 45%,transparent 60%);background-size:250% 100%;animation:tsheen 7s ease-in-out infinite;pointer-events:none}
+.term::after{content:"";position:absolute;left:12%;right:12%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.8;border-radius:2px;pointer-events:none}
+@keyframes tsheen{0%{background-position:120% 0}60%,100%{background-position:-60% 0}}
+@media(prefers-reduced-motion:reduce){.term::before{animation:none}}
+.term .hd{display:flex;justify-content:space-between;align-items:center;color:#e4e6ff;margin-bottom:14px;padding-bottom:10px;border-bottom:1px solid rgba(175,185,255,.3)}
+.term .hd em{font-style:normal;color:var(--gain);font-size:12px}
+.term .tk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-bottom:16px}
+.term .tk div{border-radius:12px;padding:9px 10px;background:linear-gradient(140deg,rgba(150,165,255,.22),rgba(70,80,200,.05) 60%,rgba(150,165,255,.12));border:1px solid rgba(175,185,255,.4);box-shadow:inset 0 1px 0 rgba(255,255,255,.3)}
+.term .tk b{display:block;font:500 clamp(20px,2.2vw,28px)/1.05 var(--sans);letter-spacing:-.02em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 14px rgba(150,165,255,.7)}
+.term .tk b.bad{color:#ffb4a3;text-shadow:0 0 14px rgba(255,90,60,.55)}
+.term .tk small{display:block;margin-top:4px;font-size:11px;color:#c9ccf0;line-height:1.2}
+@media(max-width:560px){.term .tk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .term pre{margin:0;white-space:pre-wrap;font:inherit}
-.term .ok{color:#b9ffd6}.term .bad{color:#ffd0c4}
+.term .ok{color:#7dffb0;text-shadow:0 0 10px rgba(61,220,132,.6)}.term pre .bad{color:#ff9d86;text-shadow:0 0 10px rgba(255,90,60,.5)}
+.term pre .hi{color:#fff;font-weight:600;background:rgba(120,135,255,.28);border-radius:4px;padding:0 4px;text-shadow:0 0 10px rgba(150,165,255,.8)}
 .btnrow{display:flex;gap:10px;flex-wrap:wrap}
 @media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}.swoosh{opacity:.35}}
 
@@ -319,6 +334,33 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 .kp .bad{color:#c4361b}.kp .good{color:var(--blue)}
 .kp span{color:var(--soft);font-size:14px}
 
+/* the order card flips to show the data behind it */
+.flip{position:relative;transform-style:preserve-3d;transform:perspective(1800px) rotateY(0);transition:transform 1s cubic-bezier(.6,.05,.25,1)}
+.flip.on{transform:perspective(1800px) rotateY(180deg)}
+.flip>.app,.flip>.appb{backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.pill.sm{padding:7px 12px;font-size:13px;margin-left:8px;flex:none}
+.appb{position:absolute;inset:0;transform:rotateY(180deg);overflow:auto;border-radius:24px;padding:22px 24px;color:#e6e9f7;font-family:var(--mono);
+  background:linear-gradient(140deg,rgba(150,165,255,.2),rgba(70,80,200,.05) 55%,rgba(150,165,255,.12)),radial-gradient(120% 80% at 90% 0,#232aa0 0,#11144a 45%,#090b1c 100%);
+  border:1px solid rgba(175,185,255,.55);box-shadow:0 0 34px rgba(80,100,255,.4),inset 0 0 26px rgba(140,155,255,.18),inset 0 1px 0 rgba(255,255,255,.45)}
+.appb .bh{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;margin-bottom:12px}
+.appb .bh small{display:block;font-size:11px;color:#b4b9e0;line-height:1.4}
+.appb .bh b{display:block;margin:4px 0;font:500 clamp(28px,3vw,38px)/1 var(--sans);letter-spacing:-.03em;color:#fff;text-shadow:0 0 18px rgba(150,165,255,.7)}
+.pill.lt{background:rgba(255,255,255,.14);color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)}
+.appb .bk,.appb .br{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1.5fr) auto;gap:14px;align-items:center}
+.appb .bk{font-size:10.5px;color:#9ea4cf;text-transform:uppercase;letter-spacing:.04em;padding:6px 0}
+.appb .br{padding:10px 0;border-top:1px solid rgba(255,255,255,.09);font-size:12px;line-height:1.35;color:#c9cde6}
+.appb .nm b{display:block;font:600 14px/1.2 var(--sans);color:#fff;margin-bottom:6px}
+.spark{display:flex;align-items:flex-end;gap:3px;height:26px}
+.spark i{flex:1;max-width:12px;min-height:2px;border-radius:2px;background:linear-gradient(#ff9d86,#ff5a3c);box-shadow:0 0 8px rgba(255,90,60,.35)}
+.spark i.out{background:linear-gradient(#9dffc6,#3ddc84);box-shadow:0 0 8px rgba(61,220,132,.4)}
+.appb .ev em{font-style:normal;color:#fff;font-weight:600}
+.appb .ev .sum{display:block;margin-top:3px;color:#aab0ff}
+.appb .dec{text-align:right;color:#fff;font:600 14px/1.2 var(--mono);white-space:nowrap}
+.appb .dec s{display:block;color:#9ea4cf;font-weight:400;font-size:11px}
+.appb .bm{margin:12px 0 0;padding-top:12px;border-top:1px solid rgba(255,255,255,.12);font-size:11.5px;line-height:1.5;color:#c9cde6}
+.appb .bm b{color:#fff}
+@media(max-width:560px){.appb{padding:18px 16px}.appb .bh{flex-direction:column-reverse;gap:10px}.appb .bh b{font-size:28px}.appb .bk{display:none}.appb .br{grid-template-columns:minmax(0,1fr) auto}.appb .ev{grid-column:1/-1;grid-row:2}.apphd .chip{display:none}}
+@media(prefers-reduced-motion:reduce){.flip{transition:none}}
 .app{position:relative;background:var(--card);border-radius:24px;box-shadow:0 30px 80px -30px #1b1f4a40,0 0 0 1px var(--line);overflow:hidden}
 .apphd{display:flex;align-items:center;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .av{width:44px;height:44px;border-radius:12px;background:#17703d;color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
@@ -573,7 +615,13 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     <h2 data-s2>Your bin sees it. Your order fixes it.</h2>
     <div class="intro">
       <div class="term" aria-label="Example weekly report from the AI">
-        <div class="hd">zwk‑vision · weekly report</div>
+        <div class="hd"><span>zwk‑vision · weekly report</span><em>● live</em></div>
+        <div class="tk">
+          <div><b data-count="214">0</b><small>throws seen</small></div>
+          <div><b data-count="41" data-suf=" kg">0</b><small>food binned</small></div>
+          <div><b class="bad" data-count="318" data-pre="–$">0</b><small>lost this week</small></div>
+          <div><b data-count="5">0</b><small>order lines fixed</small></div>
+        </div>
         <pre id="report">&gt; scanning 7 days of bin footage…
 &gt; 214 throws classified · 41.0 kg · –$318.40
 &gt; top loss: bread 22 loaves (55%)
@@ -680,8 +728,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
         </div>
       </div>
       <div>
+        <div class="flip" id="flip">
         <div class="app" id="app">
-          <div class="apphd"><div class="av">FF</div><div><b>Fresh Fields Produce</b><small>delivers Mon 06:00</small></div><span class="chip" id="state">Drafted by AI</span></div>
+          <div class="apphd"><div class="av">FF</div><div><b>Fresh Fields Produce</b><small>delivers Mon 06:00</small></div><span class="chip" id="state">Drafted by AI</span><button class="pill sm" id="flipF" type="button" aria-controls="appb">See the data ↻</button></div>
           <div id="lines"></div>
           <div class="appft">
             <div><small>Order total</small><span class="tot" id="tot">$0.00</span> <span class="chip" id="save"></span></div>
@@ -693,6 +742,13 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
             <pre class="mail" id="mail"></pre>
             <div class="btnrow"><button class="pill" id="again" type="button">Edit and resend</button></div>
           </div>
+        </div>
+        <div class="appb" id="appb" inert>
+          <div class="bh"><div><small>The data behind this order</small><b id="bTot">2,418 data points</b><small>12 weeks of bin scans, deliveries and supplier prices, checked before every pick</small></div><button class="pill sm lt" id="flipB" type="button">← Back to the order</button></div>
+          <div class="bk"><span>item · waste, last 8 weeks</span><span>evidence</span><span>AI pick</span></div>
+          <div id="bRows"></div>
+          <p class="bm"><b>How each pick is made:</b> what you really used last week, trimmed by what the bin saw thrown away, never cut more than half at once, and raised when you ran out.</p>
+        </div>
         </div>
         <p class="demo">Sample kitchen, supplier and prices. This demo sends nothing.</p>
       </div>
@@ -925,6 +981,37 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     $("tot").textContent = fmt(tot);
     $("save").textContent = "−" + fmt(lastTot - tot) + " vs last week";
     $("state").textContent = q.every((v, i) => v === items[i].ai) ? "Drafted by AI" : "Edited by you";
+  }
+  /* back of the card: where each AI pick comes from. Splits add up to the panel's 1,904 scans · 182 deliveries · 332 prices */
+  {
+    const EV = [[486, 48, 78], [304, 36, 48], [428, 40, 72], [392, 30, 75], [294, 28, 59]];
+    const WASTE = [[22, 25, 28, 24, 31, 27, 29, 30], [35, 38, 41, 36, 40, 42, 39, 40], [48, 52, 55, 50, 58, 54, 53, 55], [12, 9, 11, 8, 10, 12, 9, 10], [0, 0, 2, 0, 0, 0, 0, 0]];
+    const RANOUT = [[], [], [], [], [2, 5, 7]];
+    $("bRows").innerHTML = items.map((it, i) => {
+      const bars = WASTE[i].map((w, k) => RANOUT[i].includes(k) ? '<i class="out" style="height:100%"></i>' : `<i style="height:${Math.max(6, w / 60 * 100)}%"></i>`).join("");
+      const note = RANOUT[i].length ? `ran out ${RANOUT[i].length} of 8 weeks` : `avg ${Math.round(WASTE[i].reduce((a, b) => a + b) / 8)}% thrown away`;
+      return `<div class="br"><div class="nm"><b>${esc(it.n)}</b><div class="spark" role="img" aria-label="${esc(it.n)}: ${note}">${bars}</div></div>
+        <div class="ev"><em>${EV[i][0]}</em> bin scans · <em>${EV[i][1]}</em> deliveries · <em>${EV[i][2]}</em> prices<span class="sum">= ${it.dp} data points · ${note}</span></div>
+        <div class="dec"><s>last week ${qty(it.last, it)} ${esc(it.u)}</s>${qty(it.ai, it)} ${esc(it.u)}</div></div>`;
+    }).join("");
+    const flip = $("flip"), front = $("app"), back = $("appb");
+    let touched = false;
+    const turn = (v, focus) => {
+      flip.classList.toggle("on", v);
+      front.inert = v; back.inert = !v; back.setAttribute("aria-hidden", !v); front.setAttribute("aria-hidden", v);
+      if (focus) setTimeout(() => (v ? $("flipB") : $("flipF")).focus({ preventScroll: true }), reduce ? 0 : 500);
+    };
+    $("flipF").addEventListener("click", () => { touched = true; turn(true, true); });
+    $("flipB").addEventListener("click", () => { touched = true; turn(false, true); });
+    back.addEventListener("keydown", e => { if (e.key === "Escape") { touched = true; turn(false, true); } });
+    /* first time the card comes into view it shows its data, then turns back to the order */
+    if (!reduce) {
+      const fio = new IntersectionObserver(es => es.forEach(e => {
+        if (!e.isIntersecting) return; fio.disconnect();
+        setTimeout(() => { if (touched) return; turn(true); setTimeout(() => { if (!touched) turn(false); }, 5200); }, 700);
+      }), { threshold: .6 });
+      fio.observe(flip);
+    }
   }
   $("lines").addEventListener("click", e => {
     const b = e.target.closest("button[data-i]");
@@ -2208,36 +2295,70 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 })();
 </script>
 <script>
-/* music follows the scroll: top of the page = start of the track, bottom = end */
+/* music follows the story. The track (134 s) was measured: quiet intro 0–41 s with swells at 14, 28, 35 s,
+   a build from 42 s, the big hit at 73 s, loud until 128 s, fade out. CUES pin those moments to places on the page,
+   so the hit lands on the food wasteland whatever the screen size. To retime, edit CUES only. */
 (() => {
   const au = document.getElementById("bgm"), btn = document.getElementById("snd"), lab = document.getElementById("sndL");
-  let on = false, chosen = false, lastScroll = -1e9, vol = 0;
+  const story = document.querySelector(".story");
+  let on = false, chosen = false, lastScroll = -1e9, vol = 0, ready = false, ac = null, gain = null;
   const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
   au.preservesPitch = true; au.mozPreservesPitch = true;
-  let ready = false; const DUR = 134.6;
-  /* streamed, and only once sound is turned on: visitors who never want sound never download the 4 MB track */
-  const load = () => { if (au.getAttribute("src")) return; au.addEventListener("loadedmetadata", () => { ready = true; if (on) { try { au.currentTime = target(); } catch (e) {} } }, { once: true }); au.preload = "auto"; au.src = "music.mp3"; };
-  const dur = () => isFinite(au.duration) && au.duration > 0 ? au.duration : DUR;
-  const target = () => { const max = document.documentElement.scrollHeight - innerHeight; const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0; return p * Math.max(0, dur() - 1.5); };
+  const SECTIONS = [0, 42, 73, 128];                        /* musical sections: idle loops stay inside one */
+  const CUES = () => {                                     /* [page y, track seconds] */
+    const vh = innerHeight, top = story.offsetTop, ex = vh * 1.8, h = (story.offsetHeight - vh - ex) / 9;
+    const sec = id => { const e = document.getElementById(id); return e ? e.offsetTop - 70 : null; };
+    const max = document.documentElement.scrollHeight - vh;
+    const c = [[0, 0], [top + h, 7], [top + h * 2, 14], [top + h * 3, 21], [top + h * 4, 28], [top + h * 4.6, 35],
+      [top + h * 5, 42], [top + h * 6, 50], [top + h * 7, 58], [top + h * 8, 66], [top + h * 9, 73], [top + h * 9 + ex * .9, 84],
+      [sec("impact"), 88], [sec("how"), 100], [sec("order"), 114], [sec("demo"), 124], [max, 131]];
+    return c.filter(p => p[0] != null).map(p => [Math.min(max, p[0]), p[1]]).sort((p, q) => p[0] - q[0]);
+  };
+  let cues = [], cueH = 0;
+  const target = () => {
+    const H = document.documentElement.scrollHeight + innerHeight; if (H !== cueH) { cues = CUES(); cueH = H; }
+    const y = scrollY; let i = 1; while (i < cues.length - 1 && cues[i][0] < y) i++;
+    const [y0, t0] = cues[i - 1], [y1, t1] = cues[i];
+    return y1 > y0 ? t0 + (t1 - t0) * Math.min(1, Math.max(0, (y - y0) / (y1 - y0))) : t1;
+  };
+  const sectionOf = t => { let i = 0; while (i < SECTIONS.length - 1 && SECTIONS[i + 1] <= t) i++; return [SECTIONS[i], SECTIONS[i + 1] || 131]; };
+  /* volume through Web Audio when possible: iPhones ignore audio.volume, so fades would not work there */
+  const setVol = v => { if (gain) gain.gain.value = v; else au.volume = v; };
+  const graph = () => { if (ac) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); gain = ac.createGain(); ac.createMediaElementSource(au).connect(gain).connect(ac.destination); au.volume = 1; } catch (e) { ac = null; gain = null; } };
+  const load = () => { if (au.getAttribute("src")) return; au.addEventListener("loadedmetadata", () => { ready = true; jumpTo = target(); }, { once: true }); au.preload = "auto"; au.src = "music.mp3"; };
+  let jumpTo = null;                                       /* a pending seek: fade down, jump, fade up — never a hard cut */
   const set = v => {
     on = v; btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on); btn.setAttribute("aria-label", on ? "Turn music off" : "Turn music on"); lab.textContent = on ? "Sound on" : "Sound off";
-    if (on) load();
-    if (on) { if (Math.abs(au.currentTime - target()) > 1) { try { au.currentTime = target(); } catch (e) {} } lastScroll = performance.now(); au.play().catch(() => set(false)); }
+    if (!on) return;
+    graph(); if (ac && ac.state === "suspended") ac.resume();
+    load(); lastScroll = performance.now();
+    if (ready && Math.abs(au.currentTime - target()) > 1.5) { vol = 0; try { au.currentTime = target(); } catch (e) {} }
+    au.play().catch(() => set(false));
   };
   btn.addEventListener("click", e => { e.stopPropagation(); chosen = true; set(!on); });
   const first = e => { if (chosen || on || e.target.closest("#snd")) return; chosen = true; set(true); };
   addEventListener("pointerdown", first, true); addEventListener("keydown", first, true);
   addEventListener("scroll", () => { lastScroll = performance.now(); if (on && au.paused) au.play().catch(() => {}); }, { passive: true });
-  const tick = () => {
+  let last = performance.now();
+  const tick = now => {
     requestAnimationFrame(tick);
-    if (!on) { vol = Math.max(0, vol - .04); au.volume = vol; if (vol === 0 && !au.paused) au.pause(); return; }
+    const dt = Math.min(.1, (now - last) / 1000); last = now;
+    if (!on) { vol = Math.max(0, vol - dt * 1.5); setVol(vol); if (vol === 0 && !au.paused) au.pause(); return; }
     if (!ready) return;
-    const tg = target(), d = tg - (au.currentTime || 0), idle = performance.now() - lastScroll;
-    if (Math.abs(d) > 3.5) { try { au.currentTime = tg; } catch (e) {} au.playbackRate = 1; }
-    else { const pr = still ? 1 : Math.min(1.8, Math.max(.6, 1 + d * .45)); if (isFinite(pr)) au.playbackRate = pr; }
-    const want = idle < 1500 ? 1 : au.currentTime > tg + 8 ? 0 : .55;
-    vol += (want - vol) * .06; au.volume = Math.min(1, Math.max(0, vol));
-    if (want === 0 && vol < .02) { if (!au.paused) au.pause(); } else if (au.paused) au.play().catch(() => {});
+    const tg = target(), cur = au.currentTime || 0, d = tg - cur, idle = now - lastScroll > 1500;
+    if (jumpTo == null) {
+      if (!idle && Math.abs(d) > 2.5) jumpTo = tg;                           /* far off: crossfade to the right spot */
+      else if (idle) { const [s0, s1] = sectionOf(tg);                         /* resting: let it play, loop this section */
+        if (cur > s1 - .4 || cur - tg > 14) jumpTo = Math.max(s0, tg - 2); }
+    }
+    let want = idle ? .7 : 1;
+    if (jumpTo != null) { want = 0; if (vol < .04) { try { au.currentTime = jumpTo; } catch (e) {} jumpTo = null; } }
+    /* small drift is fixed by a gentle speed change (pitch kept), so the music never sounds warped */
+    const pr = still || idle || jumpTo != null ? 1 : Math.min(1.2, Math.max(.88, 1 + d * .12));
+    if (isFinite(pr) && Math.abs(au.playbackRate - pr) > .01) au.playbackRate = pr;
+    const rate = want < vol ? 6 : 1.4;                                        /* fast fade down, softer fade up */
+    vol += Math.sign(want - vol) * Math.min(Math.abs(want - vol), dt * rate); setVol(Math.min(1, Math.max(0, vol)));
+    if (au.paused) au.play().catch(() => {});
   };
   requestAnimationFrame(tick);
 })();
