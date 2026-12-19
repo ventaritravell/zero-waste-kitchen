@@ -279,6 +279,10 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 .flow3 li:nth-child(3) span{background:var(--blue);color:#fff}
 .flow3 b{display:block;font-weight:500;font-size:18px}
 .flow3 small{color:var(--soft);font-size:14px}
+.chain .tw{max-width:none;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:18px 0}
+.chain .tw span{padding:14px 16px;border-radius:14px;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.1);font-size:16px;color:#dfe2f0}
+.chain .tw .bad{color:var(--loss)}.chain .tw .good{color:var(--gain)}
+@media(max-width:600px){.chain .tw{grid-template-columns:minmax(0,1fr)}}
 .dpx{margin:6px 0 26px;padding:18px 18px 14px;border-radius:18px;background:#0e1018;color:#e6e9f7;box-shadow:inset 0 0 0 1px rgba(143,151,255,.25),0 18px 40px rgba(20,22,60,.18)}
 .dph{display:flex;justify-content:space-between;font:500 11px/1 var(--mono);color:#9aa0c0;text-transform:none}
 .dplive{color:var(--gain)}
@@ -521,14 +525,15 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     </div>
 
     <div class="chain">
-      <h3>Why a smaller order matters more than a bigger bin</h3>
+      <h3>Order exactly what you&#39;ll use</h3>
       <ol>
         <li><b>Grown</b><span>water, land and fertiliser</span></li>
         <li><b>Shipped</b><span>trucks, cold storage and packaging</span></li>
         <li><b>Thrown away</b><span>all of that wasted with it</span></li>
         <li class="hot"><b>Landfill</b><span>rots into methane, ~80× stronger than CO₂ over 20 years</span></li>
       </ol>
-      <p>Composting what's already gone is good. <b>Never ordering it in the first place is better:</b> it saves the water, the transport and the methane. That's why the camera changes the order, not just the bin.</p>
+      <p class="tw"><span><b class="bad">Too much</b> ends in the bin, and everything it took to grow and ship it goes with it.</span><span><b class="good">Too little</b> and you run out: lost sales, or a top-up at retail price.</span></p>
+      <p>Composting what's already gone is good. <b>Ordering the right amount is better:</b> less of what you throw away, more of what runs out. The right number moves every week, so the AI works it out from your bin, your deliveries and your past orders, line by line.</p>
     </div>
 
     <div class="calc">
@@ -563,7 +568,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 &gt; drafting supplier orders… 5 lines adjusted ✓</pre>
       </div>
       <div>
-        <p>A webcam over the kitchen bin is all the hardware there is. A vision model identifies every throw, weighs it and prices it at your wholesale cost. Seven days of deliveries against seven days of waste tell it what you'll really use, and next week's order is drafted lighter before it's sent.</p>
+        <p>A webcam over the kitchen bin is all the hardware there is. A vision model identifies every throw, weighs it and prices it at your wholesale cost. Seven days of deliveries against seven days of waste tell it what you'll really use, and next week's order is drafted to match it before it's sent: less where you waste, more where you run out.</p>
         <div class="btnrow"><a class="pill dark" href="#order">Adjust an order <i></i></a><a class="pill" href="https://zerowaste-beta.vercel.app">Try the live app</a></div>
       </div>
     </div>
@@ -621,12 +626,12 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 <span class="f-to"><span>To: Fresh Fruit Co.</span><span>Sun 21:04</span></span>
 <span class="f-ln"><span>Bananas</span><span><s>60</s><i>42 pcs</i></span></span>
 <span class="f-ln"><span>Bread loaves</span><span><s>40</s><i>18</i></span></span>
-<span class="f-ln"><span>Tomatoes</span><span><s>12 kg</s><i>9 kg</i></span></span>
-<span class="f-ln" style="opacity:.55"><span>Total $612.40</span><span>–31%</span></span>
+<span class="f-ln"><span>Oat milk</span><span><s>30 L</s><i>36 L ↑</i></span></span>
+<span class="f-ln" style="opacity:.55"><span>matched to usage</span><span>AI ✓</span></span>
 <span class="f-btns"><span class="f-adj">Adjust order</span><span class="f-go">Send ✓</span></span>
 </span>
 <svg class="f-clk" viewBox="0 0 16 16" aria-hidden="true" style="position:absolute;inset:auto 30px 14px auto;width:16px;height:16px"><path d="M2 1 L2 13 L5.5 10 L8 15 L10 14 L7.5 9 L12 9 Z" fill="#fff" stroke="#111" stroke-width="1"/></svg>
-</figure><b>Send</b><code>order(60) × 0.70 → 42 pcs</code><p>Next week's order is drafted lighter. Tweak it, then send it to the supplier in one tap.</p></div>
+</figure><b>Send</b><code>fit(usage) → 42 ↓ · 36 L ↑</code><p>Next week's order is drafted to match what you'll use: less of what you waste, more of what runs out. Tweak it, send it in one tap.</p></div>
     </div>
   </section>
 
@@ -658,7 +663,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
         <div class="timer"><i></i>About 20 seconds per supplier</div>
         <div class="kp">
           <div><b class="bad">$318</b><span>thrown away last week</span></div>
-          <div><b class="good">–31%</b><span>on this week's order</span></div>
+          <div><b class="good">4↓ 1↑</b><span>lines right-sized this week</span></div>
         </div>
       </div>
       <div>
@@ -874,7 +879,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     { n: "Baby spinach", u: "kg", pack: 1.5, price: 6.2, last: 12, ai: 7.5, why: "wasted 4.8 of 12 kg → −40%" },
     { n: "Sourdough loaves", u: "loaves", pack: 1, price: 3.1, last: 40, ai: 20, why: "wasted 22 of 40 → −50% (cap)" },
     { n: "Vine tomatoes", u: "kg", pack: 2, price: 2.8, last: 20, ai: 18, why: "wasted 2 of 20 kg → −10%" },
-    { n: "Oat milk", u: "L", pack: 1, price: 1.9, last: 30, ai: 29, why: "wasted 1.5 of 30 L → −5%" }
+    { n: "Oat milk", u: "L", pack: 1, price: 1.9, last: 30, ai: 36, why: "0 wasted, ran out Fri → +20%" }
   ];
   [612, 388, 540, 497, 381].forEach((v, i) => { if (items[i]) items[i].dp = v; });
   let q = items.map(x => x.ai), sentAt = "";
