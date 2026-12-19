@@ -345,6 +345,7 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 .kp span{color:var(--soft);font-size:14px}
 
 /* the order card flips to show the data behind it */
+#app,#appb{cursor:pointer}#app :is(button,input,.stp),#appb :is(button,a){cursor:auto}#app button,#appb button{cursor:pointer}
 .flip{position:relative;transform-style:preserve-3d;transform:perspective(1800px) rotateY(0);transition:transform 1s cubic-bezier(.6,.05,.25,1)}
 .flip.on{transform:perspective(1800px) rotateY(180deg)}
 .flip>.app,.flip>.appb{backface-visibility:hidden;-webkit-backface-visibility:hidden}
@@ -371,7 +372,8 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 .appb .bm b{color:#fff}
 @media(max-width:560px){.appb{padding:18px 16px}.appb .bh{flex-direction:column-reverse;gap:10px}.appb .bh b{font-size:28px}.appb .bk{display:none}.appb .br{grid-template-columns:minmax(0,1fr) auto}.appb .ev{grid-column:1/-1;grid-row:2}.apphd .chip{display:none}}
 @media(prefers-reduced-motion:reduce){.flip{transition:none}}
-.app{position:relative;background:var(--card);border-radius:24px;box-shadow:0 30px 80px -30px #1b1f4a40,0 0 0 1px var(--line);overflow:hidden}
+.app{position:relative;background:var(--card);border-radius:24px;box-shadow:0 2px 4px rgba(20,24,60,.06),0 14px 30px -8px rgba(20,24,60,.18),0 44px 90px -24px rgba(27,31,74,.42),0 0 0 1px rgba(20,24,60,.14);overflow:hidden}
+.appb{box-shadow:0 14px 30px -8px rgba(20,24,60,.3),0 44px 90px -24px rgba(27,31,74,.55)}
 .apphd{display:flex;align-items:center;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
 .av{width:44px;height:44px;border-radius:12px;background:#17703d;color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
 .apphd b{display:block;font-weight:500;font-size:18px}
@@ -737,21 +739,6 @@ addEventListener("DOMContentLoaded", () => { /* the pile counter: how many resta
           <li><span>±</span><div><b>You tweak anything</b><small>in the supplier's own pack sizes</small></div></li>
           <li><span>→</span><div><b>One tap sends it</b><small>straight to the supplier</small></div></li>
         </ul>
-        <div class="dpx" id="dpx" aria-label="Data behind the order">
-          <div class="dph"><span>Data behind this order</span><span class="dplive">● live</span></div>
-          <div class="dpn"><b id="dpBig">0</b><small id="dpUnit">data points · this kitchen · 1 week</small></div>
-          <div class="dprows">
-            <div><span>bin scans (camera)</span><output data-v="1904">0</output></div>
-            <div><span>delivery lines</span><output data-v="182">0</output></div>
-            <div><span>supplier prices</span><output data-v="332">0</output></div>
-          </div>
-          <ol class="dpsc">
-            <li data-v="2418"><span>1 kitchen · 1 week</span><b>2,418</b></li>
-            <li data-v="125736"><span>× 52 weeks</span><b>125,736</b></li>
-            <li data-v="125736000"><span>× 1,000 kitchens</span><b>125.7 million</b></li>
-          </ol>
-          <small class="dpnote">Every AI pick is checked against all of it. Yearly and 1,000-kitchen figures are a projection from one sample kitchen.</small>
-        </div>
         <div class="timer"><i></i>About 20 seconds per supplier</div>
         <div class="kp">
           <div><b class="bad">$318</b><span>thrown away last week</span></div>
@@ -988,7 +975,7 @@ addEventListener("DOMContentLoaded", () => { /* the pile counter: how many resta
   ];
   [612, 388, 540, 497, 381].forEach((v, i) => { if (items[i]) items[i].dp = v; });
   let q = items.map(x => x.ai), sentAt = "";
-  {
+  if ($("dpx")) {
     const box = $("dpx"), big = $("dpBig"), unit = $("dpUnit"), outs = [...box.querySelectorAll(".dprows output")], lis = [...box.querySelectorAll(".dpsc li")];
     const units = ["data points · this kitchen · 1 week", "data points · this kitchen · 1 year", "data points · 1,000 kitchens · 1 year"];
     const show = v => v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : Math.round(v).toLocaleString("en-US");
@@ -1038,6 +1025,10 @@ addEventListener("DOMContentLoaded", () => { /* the pile counter: how many resta
       if (focus) setTimeout(() => (v ? $("flipB") : $("flipF")).focus({ preventScroll: true }), reduce ? 0 : 500);
     };
     $("flipF").addEventListener("click", () => { touched = true; turn(true, true); });
+    /* a click anywhere on the card turns it, except on its own controls (steppers, send, links) */
+    const quiet = e => e.target.closest("button,a,input,select,textarea,output,label,.stp");
+    front.addEventListener("click", e => { if (quiet(e) || flip.classList.contains("on")) return; touched = true; turn(true, true); });
+    back.addEventListener("click", e => { if (quiet(e) || !flip.classList.contains("on")) return; touched = true; turn(false, true); });
     $("flipB").addEventListener("click", () => { touched = true; turn(false, true); });
     back.addEventListener("keydown", e => { if (e.key === "Escape") { touched = true; turn(false, true); } });
     /* first time the card comes into view it shows its data, then turns back to the order */
