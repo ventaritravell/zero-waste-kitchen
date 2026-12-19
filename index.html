@@ -1635,6 +1635,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 
     /* ---- fact visuals: 0 bags · 1 empty plates · 2 tonne crates · 3 bags + gas · 4 emitter ranking · 5 money ---- */
     const FV = [1, 0, 0, 0, 0, 0]; let fvT = 0;
+    const share = {};                                     /* parts reused by the land under the waste mountain */
     const FLOOR0 = -BINH;
     const grid = (step, fn) => { let n = 0; for (let z = -7.2; z <= 5.8; z += step) for (let x = -9.4; x <= 9.4; x += step) { if (Math.abs(x - BX) < BW / 2 + 1.2 && Math.abs(z - BZ) < BD / 2 + 1.2) continue; fn(x + (hr() - .5) * .5, z + (hr() - .5) * .5, n++); } };
     const mk = m => (m._sc = 1, m);
@@ -1732,6 +1733,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
       const shorts = [0x3a4260, 0x2e3340, 0x4a4a52, 0x5a4a3a].map(c => clay(c));
       const hairs = [0x2a1a12, 0x14100c, 0x4a2a18].map(c => clay(c, .85));
       const soles = [0xd0443a, 0x4a5ad0, 0x8f97ff].map(c => clay(c, .6));
+      share.T = T; share.pal = { skins, shirts, shorts, hairs, soles };
       const whiteM = clay(0xeceef4, .55), blackM = clay(0x0c0c10, .3), plateM = mk(phys({ color: 0xf6f4f0, roughness: .22, clearcoat: 1 }));
       let n = 0;
       grid(2.4, (x, z) => {
@@ -1756,9 +1758,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
         x.fillStyle = "#a8c46a"; x.fillRect(60, 0, 8, h);
         for (let i = 0; i < 14; i++) { x.fillStyle = "rgba(120,90,30,.55)"; const y = hr() * h; x.fillRect(hr() < .5 ? 0 : w - 18, y, 18, 6 + hr() * 20); }
       });
-      const leafM = mk(std(0x7fb05a, .7, 0, { map: leafT, side: R.DoubleSide })), dryLeafM = mk(std(0x8a6a2a, .85, 0, { side: R.DoubleSide }));
+      const leafM = share.leafM = mk(std(0x7fb05a, .7, 0, { map: leafT, side: R.DoubleSide })), dryLeafM = mk(std(0x8a6a2a, .85, 0, { side: R.DoubleSide }));
       const stemM = mk(std(0x6a7a34, .8)), stalkM = mk(std(0x5a6a2a, .8));
-      const leafGeo = (() => { const L = 4.6, g = new R.PlaneGeometry(1.3, L, 2, 12); g.translate(0, L / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / L, x = p.getX(i); p.setX(i, x * Math.sin(Math.PI * Math.min(1, y * 1.15 + .08))); p.setZ(i, -y * y * 2.6 + Math.abs(x) * .25); } g.computeVertexNormals(); return g; })();
+      const leafGeo = share.leafGeo = (() => { const L = 4.6, g = new R.PlaneGeometry(1.3, L, 2, 12); g.translate(0, L / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / L, x = p.getX(i); p.setX(i, x * Math.sin(Math.PI * Math.min(1, y * 1.15 + .08))); p.setZ(i, -y * y * 2.6 + Math.abs(x) * .25); } g.computeVertexNormals(); return g; })();
       [[-7.4, -3.6, 1], [6.9, -4.4, .92], [-8.6, 2.6, .8], [8.2, 2.2, .86], [.6, -7.6, 1.05], [-3.8, -7, .78], [4.4, -7.4, .8]].forEach(([x, z, sc], pi) => {
         const g = new R.Group(); g.position.set(BX + x, FLOOR0, BZ + z);
         const H = 5.4;
@@ -1919,20 +1921,22 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
       const proxy = new R.Mesh(new R.BoxGeometry(wR * 2.1, 8.6, wR * 2.1), new R.MeshBasicMaterial({ visible: false })); proxy.position.y = 4.3; wasteG.add(proxy);
     }
     const wTypes = [
-      { g: new R.SphereGeometry(.26, 12, 8), c: [0xb3261e, 0x8a3a1a, 0xc9581c, 0x6b2a14], n: 520 },
+      { g: new R.SphereGeometry(.26, 12, 8), c: [0x8c2a1e, 0x6e3a1e, 0x9a5a24, 0x4e2a14], n: 460 },
       { g: (() => { const g = new R.SphereGeometry(.3, 12, 8); g.scale(1.6, .7, .9); return g; })(), c: [0xb98a4e, 0x9c6b34, 0x6d5a3a, 0x8f8a5a], n: 420 },
       { g: new R.IcosahedronGeometry(.34, 1), c: [0x5d7a2c, 0x7a8a3a, 0x4a4a22, 0x8a7a3a], n: 380 },
       { g: new R.TubeGeometry(new R.QuadraticBezierCurve3(V(-.45, 0, 0), V(0, .28, 0), V(.45, 0, 0)), 10, .1, 6), c: [0x6b4a1c, 0x3d2a12, 0xa8862a, 0x56401a], n: 460 },
-      { g: (() => { const g = new R.SphereGeometry(.42, 10, 8); g.scale(1, .85, 1); return g; })(), c: [0x0a0a0b, 0x141416, 0x1c1c1e], n: 170 }
+      { g: (() => { const g = new R.IcosahedronGeometry(.44, 1); g.scale(1, .8, 1); return g; })(), c: [0x0a0a0b, 0x141416, 0x1c1c1e, 0x23262b], n: 220, f: 1, r: .38 },
+      { g: (() => { const g = new R.IcosahedronGeometry(.3, 0); g.scale(1.1, .45, 1); return g; })(), c: [0x8a8678, 0x5f6e7c, 0x7e7660, 0x4e5a64, 0x9a9484, 0x3e5266], n: 300, f: 1, r: .55 },
+      { g: new R.BoxGeometry(.6, .32, .45), c: [0x9a7a4e, 0x7a5e3a, 0xb08a5a, 0x6a6a62, 0xc8c2b4], n: 150, r: .9 }
     ];
     const wItems = [], wMesh = [], wCol = new R.Color(), wDum = new R.Object3D(), wBlue = new R.Color(0x8f97ff);
     wTypes.forEach((ty, ti) => {
-      const m = new R.InstancedMesh(ty.g, std(0xffffff, ti === 4 ? .35 : .75), ty.n);
+      const m = new R.InstancedMesh(ty.g, std(0xffffff, ty.r || .8, 0, { flatShading: !!ty.f }), ty.n);
       m.castShadow = m.receiveShadow = true; m.userData.nofit = true; m.frustumCulled = false; wasteG.add(m); wMesh.push(m);
       for (let i = 0; i < ty.n; i++) {
         let x, z, h; do { const r = Math.sqrt(wr()) * wR * .92, an = wr() * 6.283; x = Math.cos(an) * r; z = Math.sin(an) * r; h = wH(x, z); } while (h < .08 && wr() > .15);
-        const y = Math.max(.1, h - wr() * .45);
-        const it = { m, i, x, y, z, rx: wr() * 6.3, ry: wr() * 6.3, rz: wr() * 6.3, s: .75 + wr() * .7, c: new R.Color(ty.c[(wr() * ty.c.length) | 0]).multiplyScalar(.55 + wr() * .5) };
+        const y = Math.max(.08, h * .97 - wr() * .5);
+        const it = { m, i, x, y, z, rx: wr() * 6.3, ry: wr() * 6.3, rz: wr() * 6.3, s: .75 + wr() * .7, c: new R.Color(ty.c[(wr() * ty.c.length) | 0]).multiplyScalar(.38 + wr() * .42) };
         wItems.push(it);
       }
     });
@@ -1950,6 +1954,89 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
       }
       wMesh.forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
     }
+    /* ---- a real landfill: one lumpy, grimy mound under the loose rubbish; it sinks away and the ground turns green ---- */
+    const nz = (x, z) => Math.sin(x * 1.7 + z * .6) * Math.sin(z * 1.3 - x * .4) * .5 + Math.sin(x * 3.9 - z * 2.7) * .22 + Math.sin(x * 7.3 + z * 6.1) * .1;
+    const tG = new R.RingGeometry(.01, wR + .3, 120, 44); tG.rotateX(-Math.PI / 2);
+    const tP = tG.attributes.position, tN = tP.count, tBase = new Float32Array(tN), tApp = new Float32Array(tN), tDirt = new Float32Array(tN * 3), tGrass = new Float32Array(tN * 3), tCol = new Float32Array(tN * 3);
+    { const DIRT = [0x3b2f24, 0x4a4136, 0x2c2621, 0x5a4a32, 0x40403a, 0x56503f].map(c => new R.Color(c)), c = new R.Color(), g1 = new R.Color(0x3f7a2c), g2 = new R.Color(0x76a84a), path = new R.Color(0x8a7a52);
+      for (let i = 0; i < tN; i++) { const x = tP.getX(i), z = tP.getZ(i), h = wH(x, z), n = nz(x, z);
+        tBase[i] = Math.max(-.02, h * .93 - .14 + n * .4 * Math.min(1, h)); tApp[i] = .42 + .46 * Math.min(1, h / 8.5);
+        c.copy(DIRT[Math.abs(Math.floor((n * 7 + x * 1.3 + z * .7) * 3)) % DIRT.length]).multiplyScalar(.75 + .3 * (n + .5)); c.toArray(tDirt, i * 3);
+        const pth = Math.abs(Math.hypot(x, z) - 5.2) < .35 ? 1 : 0; c.copy(g1).lerp(g2, .5 + n * .6); if (pth) c.copy(path); c.toArray(tGrass, i * 3); } }
+    tG.setAttribute("color", new R.BufferAttribute(tCol, 3));
+    const terr = new R.Mesh(tG, std(0xffffff, .93, 0, { vertexColors: true })); terr.userData.nofit = true; wasteG.add(terr);
+    const bedM = wasteG.children[0].material, bedDirt = new R.Color(0x241a12), bedGrass = new R.Color(0x35602a);
+    function terrDraw(p) {
+      const sink = (1 - .55 * p) * (1 - smooth(.5, .97, p));
+      for (let i = 0; i < tN; i++) { tP.setY(i, tBase[i] * sink); const g = smooth(tApp[i], tApp[i] + .1, p);
+        for (let k = 0; k < 3; k++) tCol[i * 3 + k] = tDirt[i * 3 + k] + (tGrass[i * 3 + k] - tDirt[i * 3 + k]) * g; }
+      tP.needsUpdate = true; tG.attributes.color.needsUpdate = true; tG.computeVertexNormals();
+      bedM.color.copy(bedDirt).lerp(bedGrass, smooth(.4, .7, p));
+    }
+    const wasteDraw0 = wasteDraw; wasteDraw = p => { if (p === wlP) return; wasteDraw0(p); terrDraw(p); };
+
+    /* gulls over the tip; they leave as the tip goes */
+    const gullG = new R.BufferGeometry(); gullG.setAttribute("position", new R.BufferAttribute(new Float32Array([0, 0, .12, -.55, .12, -.05, 0, 0, -.12, 0, 0, .12, .55, .12, -.05, 0, 0, -.12]), 3)); gullG.computeVertexNormals();
+    const gulls = new R.InstancedMesh(gullG, std(0xeeeeea, .6, 0, { side: R.DoubleSide }), 14); gulls.userData.nofit = true; gulls.frustumCulled = false; wasteG.add(gulls);
+    /* the land underneath: grass, flowers, banana trees that were harvested and used, people sharing full plates, clean air */
+    const lifeG = new R.Group(); wasteG.add(lifeG); const life = [];
+    const appAt = (x, z) => .45 + .45 * Math.min(1, wH(x, z) / 8.5);
+    const sprinkle = (geo, n, cols, rMax, sc, tag) => { const m = new R.InstancedMesh(geo, std(0xffffff, .8), n); m.userData.nofit = true; m.frustumCulled = false; lifeG.add(m); const it = [];
+      for (let i = 0; i < n; i++) { const r = Math.sqrt(wr()) * rMax, an = wr() * 6.283, x = Math.cos(an) * r, z = Math.sin(an) * r; it.push({ x, z, a: appAt(x, z), s: sc * (.7 + wr() * .6), ry: wr() * 6.3, c: new R.Color(cols[(wr() * cols.length) | 0]) }); }
+      return { m, it, tag }; };
+    const grass = sprinkle(new R.ConeGeometry(.08, .5, 4).translate(0, .25, 0), 900, [0x3a6e26, 0x558a34, 0x2c5a1e, 0x6a9a40], wR, 1);
+    const flowers = sprinkle(new R.SphereGeometry(.1, 6, 4).translate(0, .32, 0), 170, [0xffd84a, 0xffffff, 0xff8fb0, 0xb08aff, 0xffb347], wR * .95, 1);
+    const pMat = std(0xffffff, .72, 0, { vertexColors: true }), Mx = new R.Matrix4(), Q0 = new R.Quaternion();
+    const at = (x, y, z, sx = 1, sy = 1, sz = 1, q = Q0) => Mx.clone().compose(V(x, y, z), q, V(sx, sy, sz));
+    const COL = c => new R.Color(c);
+    const SPH = new R.SphereGeometry(1, 12, 9), CYL = new R.CylinderGeometry(1, 1, 1, 12), BOX = new R.BoxGeometry(1, 1, 1);
+    const plantAt = (mesh, x, z, sc, ry) => { const w = new R.Group(); w.add(mesh); w.position.set(x, 0, z); w.rotation.y = ry || 0; w.userData = { a: appAt(x, z), s: sc, ph: wr() * 6.3 }; w.scale.setScalar(.0001); lifeG.add(w); life.push(w); mesh.userData.nofit = true; return w; };
+    /* banana trees: leaves, one bunch left, the rest picked into a basket at the foot */
+    const yel = COL(0xf2d34a), stemC = COL(0x6a7a34), woodC = COL(0x8a5e34);
+    [[-6.8, -2.4], [6.4, -3.4], [-5.4, 5.2], [6, 4.6], [-1.4, -7.4], [2.8, 7.4], [-8.4, 1.6]].forEach(([x, z], i) => {
+      const parts = [[CYL, at(0, 2.7, 0, .3, 5.4, .3), stemC], [SPH, at(.55, 4.6, 0, .32, .42, .3), yel], [SPH, at(.5, 4.2, .15, .26, .34, .26), yel]];
+      parts.push([CYL, at(1.4, .35, .6, .75, .7, .75), woodC]); for (let k = 0; k < 6; k++) parts.push([SPH, at(1.4 + Math.cos(k) * .35, .75, .6 + Math.sin(k) * .35, .3, .16, .16, new R.Quaternion().setFromAxisAngle(V(0, 1, 0), k)), yel]);
+      const trunk = new R.Mesh(mergeG(parts, true), pMat);
+      const lp = []; for (let k = 0; k < 8; k++) lp.push([share.leafGeo, new R.Matrix4().makeRotationFromEuler(new R.Euler(-.55 - wr() * .35, k / 8 * 6.283, 0, "YXZ")).setPosition(0, 5.3, 0)]);
+      const leaves = new R.Mesh(mergeG(lp), share.leafM); const g = new R.Group(); g.add(trunk, leaves); trunk.userData.nofit = leaves.userData.nofit = true;
+      plantAt(g, x, z, .42 + wr() * .08, wr() * 6.3);
+    });
+    /* picnic spots: a table of shared food, people around it holding full plates */
+    const foodC = [0xf2d34a, 0x5aa84a, 0xe0703a, 0xd8b070, 0xc8453a].map(COL);
+    const tableGeo = (() => { const p = [[BOX, at(0, .5, 0, 2.4, .1, 1), woodC], [BOX, at(-1, .25, 0, .1, .5, .9), woodC], [BOX, at(1, .25, 0, .1, .5, .9), woodC]];
+      for (let k = 0; k < 5; k++) { p.push([CYL, at(-.9 + k * .45, .58, (k % 2 ? .2 : -.2), .17, .06, .17), COL(0xf6f4f0)]); p.push([SPH, at(-.9 + k * .45, .63, (k % 2 ? .2 : -.2), .12, .06, .12), foodC[k]]); }
+      return mergeG(p, true); })();
+    const person = (kid, hair, k) => { const tp = share.T[kid ? 3 + (hair % 2) : hair % 3], P = share.pal, list = [];
+      const cmap = { skin: P.skins[k % P.skins.length].color, shirt: P.shirts[(k * 3) % P.shirts.length].color, shorts: P.shorts[k % P.shorts.length].color, white: COL(0xeceef4), sole: P.soles[k % P.soles.length].color, hair: P.hairs[k % P.hairs.length].color, black: COL(0x0c0c10), plate: COL(0xf6f4f0) };
+      for (const key in tp) list.push([tp[key], new R.Matrix4(), cmap[key]]);
+      const L = kid ? 1 : 1.55, armL = kid ? .9 : 1.12, py = .3 + L + 1.22 - Math.cos(1.05) * armL + .16, pz = Math.sin(1.05) * armL + .05;
+      for (let f = 0; f < 3; f++) list.push([SPH, at((f - 1) * .2, py + .05, pz + (f % 2 ? .12 : -.08), .16, .12, .16), foodC[(k + f) % foodC.length]]);
+      return new R.Mesh(mergeG(list, true), pMat); };
+    let pk = 0;
+    [[-3, 1.4, .3], [3.2, -1.1, -.4], [.5, 4.1, 1.2], [-.7, -3.7, .1]].forEach(([x, z, ry]) => {
+      plantAt(new R.Mesh(tableGeo, pMat), x, z, 1.3, ry);
+      [[-1.9, 0, Math.PI / 2], [1.9, 0, -Math.PI / 2], [0, 1.25, Math.PI], [0, -1.25, 0]].forEach(([dx, dz, face], j) => {
+        const cx = Math.cos(ry), sx = Math.sin(ry), px = x + dx * cx + dz * sx, pz = z - dx * sx + dz * cx;
+        const w = plantAt(person(j === 3, pk, pk), px, pz, j === 3 ? .4 : .46, ry + face); w.userData.hop = 1; pk++;
+      });
+    });
+    /* clean air: soft clouds drift in where the gulls were */
+    const cloudGeo = mergeG([[SPH, at(0, 0, 0, 1.3, .8, 1), COL(0xffffff)], [SPH, at(1.1, -.15, .2, .95, .65, .85), COL(0xffffff)], [SPH, at(-1.1, -.2, -.1, .9, .6, .8), COL(0xffffff)], [SPH, at(.3, .45, 0, .8, .6, .8), COL(0xffffff)]], true);
+    const cloudM = std(0xffffff, 1, 0, { vertexColors: true, emissive: 0x9aa4c8, emissiveIntensity: .35 });
+    const clouds = [[-6, 8, -3], [5, 8.6, -5], [1, 7.8, 4], [-3, 9, 6]].map(([x, y, z]) => { const c = new R.Mesh(cloudGeo, cloudM); c.userData = { x, y, z, nofit: true }; c.scale.setScalar(.0001); lifeG.add(c); return c; });
+    const LD = new R.Object3D(), LC = new R.Color();
+    function wasteLife(time, p) {
+      const gullK = 1 - smooth(.45, .8, p), cloudK = smooth(.6, .95, p);
+      for (let i = 0; i < 14; i++) { const an = time * (.22 + i % 3 * .05) + i * .45, r = 5 + (i % 4) * 1.4, sc = gullK * (.8 + (i % 3) * .15);
+        LD.position.set(Math.cos(an) * r, 8.4 + Math.sin(time * .7 + i) * .6 + (i % 3) * .5, Math.sin(an) * r); LD.rotation.set(Math.sin(time * 6 + i) * .35, -an, Math.sin(time * 9 + i * 2) * .25); LD.scale.setScalar(Math.max(.0001, sc)); LD.updateMatrix(); gulls.setMatrixAt(i, LD.matrix); }
+      gulls.instanceMatrix.needsUpdate = true;
+      clouds.forEach((c, i) => { c.position.set(c.userData.x + Math.sin(time * .05 + i) * 1.5, c.userData.y, c.userData.z); c.scale.setScalar(Math.max(.0001, cloudK * (.9 + i * .1))); });
+      life.forEach(w => { const k = smooth(w.userData.a, w.userData.a + .1, p); w.scale.setScalar(Math.max(.0001, w.userData.s * easeBack(k)));
+        w.position.y = w.userData.hop ? Math.abs(Math.sin(time * 2.2 + w.userData.ph)) * .06 * k : 0; });
+      for (const set of [grass, flowers]) { set.it.forEach((it, i) => { const k = smooth(it.a, it.a + .08, p); LD.position.set(it.x, 0, it.z); LD.rotation.set(0, it.ry, 0); LD.scale.setScalar(Math.max(.0001, it.s * k)); LD.updateMatrix(); set.m.setMatrixAt(i, LD.matrix); set.m.setColorAt(i, it.c); });
+        set.m.instanceMatrix.needsUpdate = true; if (set.m.instanceColor) set.m.instanceColor.needsUpdate = true; }
+      trucks.forEach(tr => tr.scale.setScalar(Math.max(.0001, 1 - smooth(.35, .6, p))));
+    }
     wasteDraw(0);
     { /* tiny landfill trucks for scale */
       const tb = mk(std(0xe0b21e, .5, .2)), tc = mk(std(0xf2f2ee, .4)), tw = mk(std(0x111111, .7));
@@ -1962,6 +2049,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
         tr.traverse(m => { if (m.isMesh) m.userData.nofit = true; }); wasteG.add(tr);
       });
     }
+    const trucks = wasteG.children.filter(c => c.isGroup && c !== lifeG);
     const pot = wasteG;
     const potO = scene_(pot, 9, .3, 1); potO.vf = t => clamp((t - 8.55) * 3.2, 0, 1);
 
@@ -1980,6 +2068,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
       const clear = mats.some(m => m.userData.clear);
       o.castShadow = !clear; o.receiveShadow = true;
     });
+    [terr, gulls, grass.m, flowers.m, ...clouds].forEach(m => m.castShadow = false);
 
     /* ---------- layout: fit the active object inside its own zone ---------- */
     let W = 1, H = 1, wide = true, fitS = 1, first = true;
@@ -2108,7 +2197,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
       
       slices.rotation.y = time * 2.4;
       { pileS += ((window.zwkPile || 0) - pileS) * (1 - Math.exp(-Math.min(.25, Math.max(0, time - pileT)) * 6)); pileT = time;
-        window.zwkWL = pileS; wasteDraw(+pileS.toFixed(3)); }
+        window.zwkWL = pileS; wasteDraw(+pileS.toFixed(3)); if (t > 8.3) wasteLife(time, pileS); }
       const bk = 1 - smooth(1.6, 1.9, t), rk = smooth(.3, .95, t) * bk;
       binG.scale.setScalar(Math.max(.001, bk));
       const bs = 1 - smooth(.25, .75, t), bf = 1 - smooth(.08, .38, t), want = window.zwkFact || 0;
@@ -2164,6 +2253,16 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 
       pipe.classList.toggle("nar", !wide);
       { const z = zone(); if (wide) z.y1 = H - 28; Object.assign(pipe.style, { left: z.x0 + "px", top: z.y0 + "px", width: (z.x1 - z.x0) + "px", height: Math.max(150, z.y1 - z.y0) + "px", right: "auto" }); }
+      /* wires join the real edges of the cards, whatever size the cards end up (they used to be fixed guesses) */
+      if (wide && +pipe.style.opacity > 0 && time - (pipe._wt || 0) > .3) { pipe._wt = time;
+        const svg = pipe.querySelector(".wires"), P = [...svg.querySelectorAll("path")], pins = [...pipe.querySelectorAll(".pin")], core = pipe.querySelector(".core"), outs = [...pipe.querySelectorAll(".pout")];
+        const W = pipe.clientWidth, Hh = pipe.clientHeight, box = e => { let x = 0, y = 0, n = e; while (n && n !== pipe) { x += n.offsetLeft; y += n.offsetTop; n = n.offsetParent; } return { x, y, w: e.offsetWidth, h: e.offsetHeight }; };
+        const c = box(core), cl = [c.x + 4, c.y + c.h / 2], cr = [c.x + c.w - 4, c.y + c.h / 2];
+        const cv = (p, q) => { const m = (p[0] + q[0]) / 2; return `M${p[0]} ${p[1]}C${m} ${p[1]} ${m} ${q[1]} ${q[0]} ${q[1]}`; };
+        svg.setAttribute("viewBox", `0 0 ${W} ${Hh}`);
+        pins.forEach((e, i) => { const b = box(e); if (P[i]) P[i].setAttribute("d", cv([b.x + b.w, b.y + b.h / 2], cl)); });
+        outs.forEach((e, i) => { const b = box(e); if (P[3 + i]) P[3 + i].setAttribute("d", cv(cr, [b.x, b.y + b.h / 2])); });
+      }
       if (first) { for (let i = 0; i < 60; i++) fit(activeO, .5); first = false; fit.lastO = activeO; }
       else if (activeO !== fit.lastO) { fit.lastO = activeO; fit.snap = 12; fit(activeO, .3); }
       else if (fit.snap > 0) { fit.snap--; fit(activeO, .25); }
