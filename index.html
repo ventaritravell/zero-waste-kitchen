@@ -1,0 +1,1980 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zero-Waste Kitchen rewind</title>
+<meta name="claude:search" content="A techy, realistic 3D scrolling website for Zero-Waste Kitchen, an AI bin camera for restaurants that logs wasted food, prices it, predicts demand and trims the next supplier order. In a dark studio camera frame, a scan beam sweeps across a rotten banana bunch on a pile of mouldy food while an AI log types itself; next a small tablet clipped to the rim of a tall brushed-steel kitchen bin lined with a black bag, with a USB webcam on top, shows a live feed of the bin, detects each item and totals tonight's loss, then the data flows with sales history into an AI model that forecasts demand and redrafts the supplier order; scrolling then rewinds time through the fresh batch, a blender, a smoothie, a café table and a POS till, turning a $4 loss into $11. Includes a world-impact section with UNEP food waste data, a live global waste ticker and a calculator of food and CO2 saved as more restaurants adopt it. Ends with an interactive supplier order editor with plus and minus steppers and a one-tap send button.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+  --bg:light-dark(#eff0f7,#0b0d12);--ink:light-dark(#0b0d12,#eceef7);--soft:light-dark(#5b5f70,#9a9fb3);
+  --pill:light-dark(#e2e4ef,#1d2029);--card:light-dark(#ffffff,#151822);--line:light-dark(#e3e5ee,#262a36);
+  --blue:#3340ff;--blue2:#5a63ff;--loss:#ff5a3c;--gain:#3ddc84;--scan:#8f97ff;
+  --sans:"Inter Tight","Helvetica Neue",Arial,sans-serif;--mono:"IBM Plex Mono",ui-monospace,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 var(--sans);overflow-x:clip}
+h1,h2,h3{font-weight:400;line-height:1;letter-spacing:-.035em;margin:0}
+p{margin:0 0 1em;max-width:56ch}
+a{color:inherit}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+*,*::before,*::after{cursor:url("data:image/svg+xml,%3Csvg%20xmlns%3D%27http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%27%20width%3D%2732%27%20height%3D%2732%27%20viewBox%3D%270%200%2032%2032%27%3E%3Cg%20transform%3D%27rotate(-38%206%202)%27%20fill%3D%27%23fff%27%20stroke%3D%27%2314162a%27%20stroke-width%3D%271.3%27%20stroke-linejoin%3D%27round%27%3E%3Cpath%20d%3D%27M2.2%202v7.4c0%202%201.4%203.4%203%203.9l-.3%2015.4c0%201.3%202.4%201.3%202.4%200l-.3-15.4c1.6-.5%203-1.9%203-3.9V2h-1.3v6.6H7.6V2H6.4v6.6H5.3V2H4v6.6H3.5V2z%27%2F%3E%3C%2Fg%3E%3C%2Fsvg%3E") 3 3,auto!important}
+a:focus-visible,button:focus-visible{outline:3px solid var(--blue);outline-offset:3px}
+.g{padding-inline:max(4vw,16px)}
+
+header{position:fixed;inset:0 0 auto;z-index:40;display:flex;align-items:center;gap:10px;padding:16px max(4vw,16px);pointer-events:none}
+header>*{pointer-events:auto}
+header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.logo{font-weight:600;font-size:20px;letter-spacing:-.02em;text-decoration:none;margin-right:auto;color:#fff;transition:color .3s}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:44px;padding:0 20px;border-radius:999px;text-decoration:none;font-size:15px;font-weight:500;background:var(--pill);color:var(--ink);white-space:nowrap}
+.pill.dark{background:#14161d;color:#fff}
+.pill i{width:6px;height:6px;border-radius:50%;background:currentColor;flex:none}
+.pill.dark i{background:var(--gain)}
+@media(max-width:640px){.pill.hide{display:none}.pill{padding:0 16px}.logo{font-size:17px}}
+
+/* ---------- story frame ---------- */
+.story{position:relative;height:calc(1180vh + 40px)}
+.sticky{position:sticky;top:0;height:100vh;height:100svh;padding:12px max(1.6vw,8px) 0;display:flex;flex-direction:column}
+.frame{position:relative;flex:1;border-radius:22px;overflow:hidden;background:#111318;color:#e9ebf5}
+#gl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.vign{position:absolute;inset:0;pointer-events:none;background:radial-gradient(ellipse at 62% 50%,transparent 55%,#0008)}
+.marks{height:44px;display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:13px;color:var(--soft);padding-inline:6px}
+.marks b{font-weight:400;font-size:22px;line-height:1;color:var(--ink)}
+.marks .mid{display:flex;gap:28vw;align-items:center}
+
+.rec{position:absolute;left:24px;top:74px;font-family:var(--mono);font-size:13px;display:flex;gap:6px 16px;align-items:center;flex-wrap:wrap}
+.rec .dot{width:9px;height:9px;border-radius:50%;background:var(--loss);display:inline-block;margin-right:6px;animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:0}}
+.rec span{opacity:.72}
+.worth{position:absolute;left:24px;top:104px;font-family:var(--mono)}
+.worth small{display:block;font-size:13px;opacity:.7;margin-bottom:6px}
+.worth b{display:block;font-family:var(--sans);font-weight:500;letter-spacing:-.04em;font-size:clamp(40px,min(5.4vw,8vh),84px);line-height:.9;color:var(--loss)}
+.worth b.up{color:var(--gain)}
+
+/* detection boxes: only around objects */
+.box{position:absolute;pointer-events:none;opacity:0;left:0;top:0}
+.box i{position:absolute;width:18px;height:18px;border:2px solid #fff}
+.box i:nth-child(1){left:0;top:0;border-right:0;border-bottom:0}
+.box i:nth-child(2){right:0;top:0;border-left:0;border-bottom:0}
+.box i:nth-child(3){left:0;bottom:0;border-right:0;border-top:0}
+.box i:nth-child(4){right:0;bottom:0;border-left:0;border-top:0}
+.box .scanl{position:absolute;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,#aab0ff 20%,#fff 50%,#aab0ff 80%,transparent);box-shadow:0 0 14px #6f7bff}
+.box .lab{position:absolute;left:0;bottom:calc(100% + 8px);white-space:nowrap;font-family:var(--mono);font-size:13px;background:#ffffffeb;color:#0b0d12;padding:4px 9px;border-radius:5px}
+.box .lab em{font-style:normal;color:#d8371a;margin-left:6px}
+.box .lab em.up{color:#0d8a49}
+.box.sm i{width:10px;height:10px;border-color:#aab0ff}
+.box.sm .lab{background:var(--blue);color:#fff;font-size:13px;padding:3px 7px}
+.box.sm .lab em{color:#ffd2c8}
+.box.sm.lo .lab{bottom:auto;top:calc(100% + 6px)}
+
+/* bottom dock: copy left, AI log right */
+.dock{position:absolute;left:24px;right:24px;bottom:24px;display:flex;align-items:flex-end;justify-content:space-between;gap:28px}
+.copy{display:grid;width:min(640px,40%)}
+.copy article{grid-area:1/1;align-self:end;opacity:0;visibility:hidden;transition:opacity .18s,visibility 0s .18s}
+.copy article.on{opacity:1;visibility:visible;transition:opacity .4s .1s}
+.copy time{display:inline-block;font-family:var(--mono);font-size:13px;padding:5px 12px;border:1px solid #ffffff40;border-radius:999px;margin-bottom:16px}
+.copy h1,.copy h2{font-size:clamp(34px,min(4.8vw,7.4vh),80px);margin-bottom:16px}
+.copy p{color:#c4c8db;font-size:17px;margin:0}
+.copy .neg{color:var(--loss)}.copy .pos{color:var(--gain)}
+.log{position:relative;width:min(420px,46%);border-radius:16px;padding:12px 16px;font-family:var(--mono);font-size:13px;line-height:1.6;color:#eef0ff;background:linear-gradient(140deg,rgba(150,165,255,.22),rgba(60,70,190,.07) 55%,rgba(150,165,255,.13));border:1px solid rgba(175,185,255,.55);box-shadow:0 0 26px rgba(80,100,255,.35),inset 0 0 22px rgba(140,155,255,.16),inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);transform:perspective(900px) rotateY(-8deg);animation:logbob 6s ease-in-out infinite;transition:opacity .4s}
+@keyframes logbob{50%{transform:perspective(900px) rotateY(-8deg) translateY(-6px)}}
+.log::after{content:"";position:absolute;left:14%;right:14%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.75;pointer-events:none}
+.log .hd{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding-bottom:8px;border-bottom:1px solid rgba(175,185,255,.3);color:#c3c9ff}
+.log .hd b{font-weight:500;color:#fff;letter-spacing:.04em;display:flex;align-items:center;gap:8px;text-shadow:0 0 12px rgba(150,165,255,.8)}
+.log .hd b::before{content:"";width:8px;height:8px;border-radius:50%;background:#7d86ff;box-shadow:0 0 10px #7d86ff;animation:blink 1.2s steps(2) infinite}
+.log pre .lw{display:block}
+.log pre .hi{color:#fff;font-weight:600;background:rgba(120,135,255,.28);border-radius:4px;padding:0 4px;text-shadow:0 0 10px rgba(150,165,255,.8)}
+.log pre .bad{color:#ff8a70;font-weight:600;text-shadow:0 0 10px rgba(255,90,60,.5)}.log pre .ok{color:#7dffb0;text-shadow:0 0 10px rgba(61,220,132,.6)}
+.scrim{position:absolute;inset:0;pointer-events:none;opacity:0;background:linear-gradient(90deg,rgba(12,13,16,.92),rgba(12,13,16,.8) 34%,rgba(12,13,16,0) 50%)}
+@media(max-width:820px){.scrim{background:linear-gradient(0deg,rgba(12,13,16,.95),rgba(12,13,16,.85) 38%,rgba(12,13,16,0) 56%)}}
+.cream{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(ellipse 60% 50% at 66% 80%,rgba(255,90,60,.26),transparent 70%),radial-gradient(ellipse 40% 30% at 66% 30%,rgba(255,60,40,.10),transparent 70%)}
+.frame{background:radial-gradient(circle at 62% 42%,#33363f,#1a1c22 55%,#0c0d10)}
+.rec,.worth,.dock .log{transition:opacity .4s}
+.frame.lite .rec,.frame.lite .worth,.frame.lite .dock .log{opacity:0!important}
+.copy .poster h1 mark{color:var(--loss);background:none;text-shadow:0 0 30px rgba(255,90,60,.6)}
+.copy .poster p b{color:#fff;font-weight:600}
+.callout{position:absolute;left:0;top:0;width:330px;opacity:0;pointer-events:none;color:#eef0ff;font-family:var(--mono)}
+.callout.live{pointer-events:auto}
+.callout .ct{all:unset;box-sizing:border-box;cursor:pointer;position:relative;display:flex;align-items:center;gap:14px;width:100%;min-height:78px;padding:12px 16px;border-radius:16px;background:linear-gradient(140deg,rgba(255,110,80,.24),rgba(120,30,20,.08) 55%,rgba(255,110,80,.15));border:1px solid rgba(255,140,110,.6);box-shadow:0 0 32px rgba(255,90,60,.38),inset 0 0 22px rgba(255,120,90,.15),inset 0 1px 0 rgba(255,255,255,.35);backdrop-filter:blur(10px) saturate(150%);-webkit-backdrop-filter:blur(10px) saturate(150%);transition:transform .2s,box-shadow .2s}
+.callout .ct:hover{transform:translateY(-2px) scale(1.02);box-shadow:0 0 44px rgba(255,90,60,.55),inset 0 0 22px rgba(255,120,90,.2),inset 0 1px 0 rgba(255,255,255,.4)}
+.callout .ct:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.callout .ct::after{content:"";position:absolute;left:14%;right:14%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.75}
+.callout b,.callout .ct span{display:block;transition:opacity .18s,filter .18s,transform .18s}
+.callout b{font-family:var(--sans);font-weight:500;font-size:44px;letter-spacing:-.04em;line-height:1;color:var(--loss);text-shadow:0 0 22px rgba(255,90,60,.65);white-space:nowrap}
+@media(max-width:820px){.callout .ct{gap:10px;padding:12px 12px}.callout .ct span{font-size:9.5px!important;letter-spacing:.05em!important}.callout b{font-size:36px}#ctNum[style*="32px"]{font-size:26px!important}}
+#gl.shock{animation:shake .55s cubic-bezier(.2,.8,.3,1)}
+@keyframes shake{0%{transform:scale(1.06) translate(0,0);filter:brightness(1.9) saturate(1.5)}15%{transform:scale(1.04) translate(-9px,5px)}30%{transform:scale(1.03) translate(8px,-6px)}45%{transform:scale(1.02) translate(-5px,3px)}65%{transform:translate(3px,-2px);filter:brightness(1.1)}100%{transform:none;filter:none}}
+.shockF{position:absolute;inset:0;pointer-events:none;opacity:0;background:radial-gradient(60% 55% at 65% 55%,rgba(255,90,60,.55),rgba(255,40,20,.12) 55%,transparent 75%)}
+.shockF.shock{animation:flash .7s ease-out}
+@keyframes flash{0%{opacity:1}100%{opacity:0}}
+.snd{position:fixed;right:18px;bottom:46px;z-index:60;display:flex;align-items:center;gap:9px;padding:9px 14px 9px 12px;border-radius:999px;font:500 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;color:#eef0ff;background:linear-gradient(140deg,rgba(143,151,255,.22),rgba(20,22,40,.55));border:1px solid rgba(143,151,255,.55);box-shadow:0 0 22px rgba(143,151,255,.3),inset 0 1px 0 rgba(255,255,255,.3);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+.snd:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.snd .eq{display:flex;align-items:flex-end;gap:2px;height:12px}
+.snd .eq i{width:3px;height:3px;background:#8f97ff;border-radius:1px}
+.snd.on .eq i{animation:eq .9s ease-in-out infinite}.snd.on .eq i:nth-child(2){animation-delay:-.3s}.snd.on .eq i:nth-child(3){animation-delay:-.6s}.snd.on .eq i:nth-child(4){animation-delay:-.15s}
+.snd:not(.on){animation:sndp 2.4s ease-in-out infinite}
+@keyframes eq{0%,100%{height:3px}50%{height:12px}}
+@keyframes sndp{0%,100%{box-shadow:0 0 14px rgba(143,151,255,.25),inset 0 1px 0 rgba(255,255,255,.3)}50%{box-shadow:0 0 30px rgba(143,151,255,.6),inset 0 1px 0 rgba(255,255,255,.3)}}
+@media(prefers-reduced-motion:reduce){.snd .eq i,.snd{animation:none!important}}
+@media(max-width:820px){.snd{right:10px;bottom:auto;top:58px;padding:9px}.snd b{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}}
+.callout .ct em{display:block;font-style:normal;font-size:10px;letter-spacing:.14em;color:#fff;opacity:.95;margin-bottom:5px;text-shadow:0 0 10px rgba(255,90,60,.9)}
+.callout .ct span{font-size:11px;letter-spacing:.08em;line-height:1.35;color:#ffd9d0;white-space:nowrap}
+.callout .ct.out b,.callout .ct.out span{opacity:0;filter:blur(6px);transform:translateY(8px)}
+.callout .meta{display:flex;justify-content:space-between;align-items:center;margin:7px 4px 0;font-size:10.5px;color:#c9cdf5}
+.callout .dots{display:flex;gap:5px}.callout .dots i{width:6px;height:6px;border-radius:50%;background:#ffffff40;transition:background .2s}
+.callout .dots i.on{background:var(--loss);box-shadow:0 0 8px var(--loss)}
+.pxt{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;opacity:0;overflow:hidden}
+.pxt canvas{display:none}
+.pxt .hint{position:absolute;left:0;top:0;transform:translateX(-50%);display:flex;font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:#fff;white-space:nowrap;padding:5px 10px;border-radius:8px;background:rgba(12,13,16,.55);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+.pxt .cur{position:absolute;left:0;top:0;margin:0;display:block;width:22px;height:61px;overflow:visible;filter:drop-shadow(0 0 4px rgba(143,151,255,.9));transform-origin:0 0;animation:pxclick 1.6s steps(1,end) infinite}
+.pxt .cur .o{fill:#4a4f8a}.pxt .cur .f{fill:#e8ebf5}
+@keyframes pxclick{0%{transform:translate(9px,9px)}12%{transform:translate(6px,6px)}24%{transform:translate(3px,3px)}36%{transform:translate(0,0)}44%{transform:translate(1px,1px) scale(.82)}56%{transform:translate(0,0)}100%{transform:translate(0,0)}}
+.hint .w{font-family:var(--mono);font-weight:700}
+.hint .w span{display:inline-block;min-width:.3em;opacity:.7;animation:pxwave 1.6s steps(1,end) infinite;animation-delay:calc(.7s + var(--i) * .045s);text-shadow:0 0 10px rgba(143,151,255,.8)}
+@keyframes pxwave{0%{transform:translateY(-4px);opacity:1;color:var(--scan)}6%{transform:translateY(-8px);opacity:1;color:#fff}12%{transform:translateY(-4px);opacity:1;color:var(--scan)}18%,100%{transform:none;opacity:.7;color:#fff}}
+.callout svg{display:block;width:120px;height:96px;margin:4px 0 0 30px;overflow:visible}
+.callout path{fill:none;stroke:var(--loss);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 0 4px rgba(255,90,60,.8))}
+.callout path:first-child{stroke-dasharray:4 6;animation:flow .8s linear infinite}
+@media(max-width:820px){.callout{width:262px}.callout .ct{min-height:62px;padding:9px 12px;gap:10px}.callout b{font-size:32px}.callout .ct span{font-size:9.5px}.pxt .hint{font-size:12px}.callout svg{width:64px;height:48px}}
+@media(prefers-reduced-motion:reduce){.hint .w span,.pxt .cur,.callout path:first-child{animation:none}}
+.pipe{position:absolute;right:30px;top:120px;width:52%;height:50%;opacity:0;pointer-events:none;font-family:var(--mono);font-size:13px;color:#eef0ff;display:grid;grid-template-columns:32% 24% 44%;grid-template-rows:repeat(3,minmax(0,1fr));align-items:center;perspective:1000px}
+.pipe.live{pointer-events:auto}
+.pipe .wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 3px #6f7bff)}
+.wires path{fill:none;stroke:#aab0ff;stroke-width:1.6;vector-effect:non-scaling-stroke;stroke-dasharray:3 7;opacity:.15;transition:opacity .4s}
+.wires path.on{opacity:1;animation:flow .8s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-20}}
+.pipe [data-at]:not(path){opacity:0;translate:0 16px;transition:opacity .5s,translate .5s}
+.pipe [data-at].on:not(path){opacity:1;translate:0 0}
+.gl{position:relative;z-index:1;border-radius:14px;padding:9px 13px;background:linear-gradient(140deg,rgba(150,165,255,.24),rgba(70,80,200,.06) 55%,rgba(150,165,255,.14));border:1px solid rgba(175,185,255,.55);box-shadow:0 0 24px rgba(80,100,255,.38),inset 0 0 20px rgba(140,155,255,.18),inset 0 1px 0 rgba(255,255,255,.4);backdrop-filter:blur(8px) saturate(150%);-webkit-backdrop-filter:blur(8px) saturate(150%);transform:rotateY(var(--ry,0deg));animation:bob 5s ease-in-out infinite;animation-delay:var(--d,0s)}
+@keyframes bob{50%{transform:rotateY(var(--ry,0deg)) translateY(-7px)}}
+.gl::after{content:"";position:absolute;left:14%;right:14%;top:-1px;height:2px;background:linear-gradient(90deg,transparent,#fff,transparent);opacity:.75;border-radius:2px;pointer-events:none}
+.gl small{display:block;color:#c3c9ff;font-size:11px;letter-spacing:.08em;margin-bottom:2px}
+.gl .num{display:block;font-family:var(--sans);font-weight:500;font-size:clamp(22px,2.3vw,34px);line-height:1.05;letter-spacing:-.03em;color:#fff;text-shadow:0 0 16px rgba(150,165,255,.75)}
+.gl .num.neg{color:#ff7a5c;text-shadow:0 0 16px rgba(255,90,60,.55)}
+.gl span{display:block;color:#dfe2ff;opacity:.8;font-size:12px;margin-top:2px}
+.pin{grid-column:1}
+.spark{display:block;width:100%;height:22px;margin-top:2px}.spark path{fill:none;stroke:#aab0ff;stroke-width:2}
+.core{grid-column:2;grid-row:1/4;justify-self:center;width:min(160px,88%);aspect-ratio:1;border-radius:50%;display:grid;place-items:center;text-align:center;background:radial-gradient(circle,#4b57ff 0,#3340ffd9 48%,#3340ff00 71%);position:relative;z-index:1;filter:drop-shadow(0 0 26px #3340ffaa)}
+.core::before,.core::after{content:"";position:absolute;inset:6%;border:1px solid #aab0ff;border-radius:50%;animation:ring 2.4s ease-out infinite}
+.core::after{animation-delay:1.2s}
+@keyframes ring{from{transform:scale(.85);opacity:.9}to{transform:scale(1.4);opacity:0}}
+.core small{display:block;font-size:10px;letter-spacing:.1em;color:#e3e6ff}
+.core b{display:block;font-family:var(--sans);font-weight:500;font-size:clamp(36px,3.4vw,52px);line-height:1;letter-spacing:-.03em;text-shadow:0 0 18px #ffffff88}
+.core span{font-size:11px;color:#e3e6ff}
+.outs{grid-column:3;grid-row:1/4;display:flex;flex-direction:column;gap:12px;justify-content:center;position:relative;z-index:1}
+.pout .dash{font-weight:400;color:#ff9c85}
+.bars{position:relative;display:flex;align-items:flex-end;gap:5px;height:40px;margin:6px 0 4px}
+.bars i{flex:1;height:var(--h);background:linear-gradient(#c9ceff,#4b57ff);border-radius:3px 3px 0 0;box-shadow:0 0 10px #5a63ffaa}
+.bars em{position:absolute;left:0;right:0;top:0;border-top:2px dashed #ff8a70}
+.swap{display:flex;align-items:baseline;gap:10px;font-family:var(--sans);margin:2px 0}
+.swap s{font-size:24px;color:#9aa0c8}.swap i{font-style:normal;color:#aab0ff;font-size:22px}
+.swap b{font-size:clamp(36px,3.6vw,52px);font-weight:500;line-height:1;letter-spacing:-.03em;text-shadow:0 0 18px rgba(150,165,255,.85)}
+.swap em{font-style:normal;font-size:14px;opacity:.85}
+.also{font-size:12px;color:#dfe2ff;opacity:.75;margin:2px 0 6px}
+.otot{font-size:13px;color:#8dffbd}.otot b{font-family:var(--sans);font-weight:600;font-size:20px;text-shadow:0 0 14px rgba(61,220,132,.65)}
+.olink{display:inline-block;margin-top:8px;background:var(--blue);color:#fff;text-decoration:none;font-family:var(--sans);font-weight:500;font-size:14px;padding:7px 14px;border-radius:999px;box-shadow:0 0 18px #3340ffaa}
+.pipe.nar{grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:auto auto auto;gap:6px;align-content:center;perspective:none}
+.pipe.nar .wires,.pipe.nar .pout.dk,.pipe.nar .gl span,.pipe.nar .spark,.pipe.nar .also,.pipe.nar .olink{display:none}
+.pipe.nar .gl{transform:none;animation:none;padding:6px 8px}
+.pipe.nar .pin{grid-column:auto;grid-row:1}.pipe.nar .gl small{font-size:9px;letter-spacing:0}.pipe.nar .gl .num{font-size:19px}
+.pipe.nar .core{grid-column:1/4;grid-row:2;width:auto;aspect-ratio:auto;border-radius:999px;padding:4px 14px;background:#3340ffd9}
+.pipe.nar .core::before,.pipe.nar .core::after{display:none}
+.pipe.nar .core div{display:flex;gap:8px;align-items:baseline;justify-content:center}.pipe.nar .core b{font-size:24px}
+.pipe.nar .outs{grid-column:1/4;grid-row:3}.pipe.nar .swap b{font-size:30px}.pipe.nar .swap s{font-size:18px}
+.log pre{margin:0;white-space:pre-wrap;font:inherit;color:#d8dbff;height:8em;overflow:hidden;display:flex;flex-direction:column;justify-content:flex-end}
+.ok{color:var(--gain)}.bad{color:var(--loss)}
+.caret{display:inline-block;width:8px;height:15px;background:var(--scan);vertical-align:-2px;animation:blink .8s steps(2) infinite}
+.bar2{position:absolute;left:0;right:0;bottom:0;height:3px;background:#ffffff14}
+.bar2 i{display:block;height:100%;width:0;background:var(--blue2)}
+
+@media(max-width:820px){
+  .rec{top:68px;left:14px;right:14px}
+  .worth{left:14px;top:94px}
+  .worth b{font-size:40px}
+  .dock{left:14px;right:14px;bottom:16px;flex-direction:column;align-items:stretch;gap:12px}
+  .log{width:auto;order:-1;padding:8px 12px}
+  .log .hd{margin-bottom:4px;padding-bottom:4px}
+  .log pre{height:3.2em}
+  .copy{width:auto}
+  .copy h1,.copy h2{font-size:32px;margin-bottom:10px}
+  .copy p{font-size:15px}
+  .copy time{margin-bottom:10px}
+  .box.sm{display:none}
+  .marks .mid{gap:14px}
+}
+
+/* ---------- after the story ---------- */
+.big{position:relative;padding-block:clamp(80px,11vw,170px) clamp(40px,6vw,90px)}
+.big h2{font-size:clamp(46px,7.4vw,124px);max-width:12ch}
+.swoosh{position:absolute;right:0;top:40px;width:min(34vw,460px);height:min(40vw,520px);pointer-events:none}
+.intro{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:48px;margin-top:64px}
+.intro p{font-size:clamp(18px,1.6vw,22px);line-height:1.45}
+.term{background:var(--blue);color:#fff;border-radius:22px;padding:26px;font-family:var(--mono);font-size:14px;line-height:1.7;min-height:250px}
+.term .hd{opacity:.7;margin-bottom:12px}
+.term pre{margin:0;white-space:pre-wrap;font:inherit}
+.term .ok{color:#b9ffd6}.term .bad{color:#ffd0c4}
+.btnrow{display:flex;gap:10px;flex-wrap:wrap}
+@media(max-width:820px){.intro{grid-template-columns:minmax(0,1fr)}.swoosh{opacity:.35}}
+
+.how{padding-block:clamp(50px,7vw,110px)}
+.how h3,.send h3{font-size:clamp(34px,4.4vw,64px);margin-bottom:36px;max-width:16ch}
+.cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.cards div{border-radius:22px;padding:24px;min-height:280px;display:flex;flex-direction:column;background:var(--card)}
+.cards div:nth-child(2){background:var(--blue);color:#fff}
+.cards div:nth-child(4){background:#111318;color:#e9ebf5}
+.cards b{font-size:clamp(30px,2.8vw,42px);font-weight:400;letter-spacing:-.03em;margin-bottom:auto}
+.cards code{display:block;font-family:var(--mono);font-size:13px;opacity:.75;margin:18px 0 10px}
+.cards p{margin:0;font-size:16px}
+@media(max-width:1000px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.cards{grid-template-columns:minmax(0,1fr)}.cards div{min-height:190px}}
+
+/* order editor */
+.send{padding-block:clamp(60px,8vw,120px)}
+.sendgrid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:start}
+.sendtxt p{font-size:19px;line-height:1.45}
+.flow3{list-style:none;margin:28px 0;padding:0;display:grid;gap:10px}
+.flow3 li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:14px 16px}
+.flow3 li span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;background:var(--pill);font-family:var(--mono);font-size:15px}
+.flow3 li:nth-child(3) span{background:var(--blue);color:#fff}
+.flow3 b{display:block;font-weight:500;font-size:18px}
+.flow3 small{color:var(--soft);font-size:14px}
+.timer{display:inline-flex;align-items:center;gap:10px;font-family:var(--mono);font-size:14px;color:var(--soft)}
+.timer i{width:8px;height:8px;border-radius:50%;background:var(--gain)}
+.kp{display:flex;flex-wrap:wrap;gap:16px 44px;margin-top:34px}
+.kp div{display:grid}
+.kp b{font-size:clamp(40px,5vw,72px);font-weight:400;letter-spacing:-.05em;line-height:1}
+.kp .bad{color:var(--loss)}.kp .good{color:var(--blue)}
+.kp span{color:var(--soft);font-size:14px}
+
+.app{position:relative;background:var(--card);border-radius:24px;box-shadow:0 30px 80px -30px #1b1f4a40,0 0 0 1px var(--line);overflow:hidden}
+.apphd{display:flex;align-items:center;gap:14px;padding:20px 22px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+.av{width:44px;height:44px;border-radius:12px;background:#1f8a4c;color:#fff;display:grid;place-items:center;font-weight:600;flex:none}
+.apphd b{display:block;font-weight:500;font-size:18px}
+.apphd small{color:var(--soft);font-size:13px;font-family:var(--mono)}
+.chip{display:inline-flex;align-items:center;gap:6px;font-family:var(--mono);font-size:13px;padding:4px 10px;border-radius:999px;background:#3340ff1a;color:var(--blue)}
+.apphd .chip{margin-left:auto}
+.ln{display:grid;grid-template-columns:minmax(0,1fr) auto 76px;gap:6px 14px;align-items:center;padding:14px 22px;border-bottom:1px solid var(--line)}
+.ln .why{grid-column:1/-1;grid-row:2}
+.ln b{font-weight:500;font-size:17px}
+.ln small{display:block;color:var(--soft);font-family:var(--mono);font-size:13px}
+.ln .tag{white-space:nowrap;font-family:var(--mono);font-size:13px;margin-left:8px;padding:2px 8px;border-radius:999px;background:#3340ff14;color:var(--blue)}
+.ln .tag.ed{background:#ff5a3c1a;color:#d8371a}
+.stp{display:flex;align-items:center;gap:4px;background:var(--pill);border-radius:999px;padding:3px}
+.stp button{width:44px;height:44px;border-radius:50%;font-size:22px;line-height:1;background:var(--card);box-shadow:0 1px 2px #0002}
+.stp button:active{transform:scale(.94)}
+.stp output{min-width:76px;text-align:center;font-weight:500;font-variant-numeric:tabular-nums}
+.stp output small{display:inline;font-size:13px;color:var(--soft);font-family:var(--mono)}
+.lt{text-align:right;font-variant-numeric:tabular-nums;font-weight:500}
+.appft{display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;padding:18px 22px}
+.appft small{display:block;color:var(--soft);font-size:13px}
+.appft .tot{font-size:34px;font-weight:500;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.appft .chip{background:#3ddc8424;color:#0d8a49}
+.acts{display:flex;gap:10px;flex-wrap:wrap}
+#send{position:relative;overflow:hidden;min-width:230px;font-size:16px}
+#send u{position:absolute;inset:0 auto 0 0;width:0;background:var(--blue);text-decoration:none;transition:width .9s cubic-bezier(.6,0,.2,1)}
+#send span{position:relative}
+#send.busy u{width:100%}
+.sent{position:absolute;inset:0;background:var(--card);padding:24px 22px;display:flex;flex-direction:column;gap:14px;opacity:0;visibility:hidden;transition:opacity .35s}
+.sent.on{opacity:1;visibility:visible}
+.sent .ck{width:56px;height:56px;border-radius:50%;background:var(--gain);color:#0b0d12;display:grid;place-items:center;font-size:28px}
+.sent h4{margin:0;font-size:26px;font-weight:500;letter-spacing:-.02em}
+.mail{flex:0 1 auto;background:var(--bg);border-radius:14px;padding:16px;font-family:var(--mono);font-size:13px;line-height:1.6;white-space:pre-wrap;margin:0;overflow:auto}
+.demo{font-size:13px;color:var(--soft);margin:14px 0 0}
+@media(max-width:900px){.sendgrid{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.ln{grid-template-columns:minmax(0,1fr) auto;row-gap:8px}.lt{grid-column:2;grid-row:3}.ln .stp{grid-column:1;grid-row:3;justify-self:start}.stp output{min-width:64px}#send{min-width:0;flex:1}}
+
+.end{margin:0 max(1.6vw,8px);border-radius:22px;background:#111318;color:#e9ebf5;padding:clamp(60px,9vw,140px) max(4vw,16px)}
+.end h2{font-size:clamp(50px,9vw,150px);max-width:10ch;margin-bottom:36px}
+footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;padding:26px max(4vw,16px);font-family:var(--mono);font-size:13px;color:var(--soft)}
+
+
+/* world impact */
+.world{margin:clamp(60px,8vw,110px) max(1.6vw,8px) 0;border-radius:22px;background:#0b0d12;color:#e9ebf5;padding:clamp(48px,7vw,110px) max(4vw,16px);overflow:hidden;position:relative}
+.world::before{content:"";position:absolute;inset:-30% -10% auto auto;width:70vw;height:70vw;background:radial-gradient(circle,#3340ff33,transparent 60%);pointer-events:none}
+.world>*{position:relative}
+.chipw{display:inline-block;font-family:var(--mono);font-size:13px;padding:5px 12px;border:1px solid #ffffff40;border-radius:999px;margin-bottom:22px}
+.world h2{font-size:clamp(46px,7.2vw,120px);max-width:13ch}
+.wlede{font-size:clamp(19px,1.8vw,26px);line-height:1.4;color:#c4c8db;margin-top:28px;max-width:40ch}
+.wlede b,.world p b{color:#fff;font-weight:500}
+.ticker{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 32px;margin:clamp(48px,6vw,90px) 0;padding:28px 0;border-block:1px solid #ffffff1f}
+.tk{font-weight:400;letter-spacing:-.05em;line-height:.9;font-size:clamp(60px,11vw,190px);color:var(--loss);font-variant-numeric:tabular-nums;display:flex;align-items:baseline;gap:14px}
+.tk small{font-size:clamp(18px,1.6vw,24px);letter-spacing:0;color:#c4c8db;font-family:var(--mono)}
+.ticker p{max-width:30ch;color:#c4c8db;margin:0 0 10px;font-size:18px}
+.wstats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.ws{background:#151822;border-radius:20px;padding:24px;min-height:220px;display:flex;flex-direction:column;justify-content:space-between;gap:20px}
+.ws b{font-weight:400;letter-spacing:-.04em;font-size:clamp(38px,3.6vw,58px);line-height:1;color:#fff}
+.ws span{color:#a9aec4;font-size:16px}
+.ws:nth-child(2){background:var(--blue)}.ws:nth-child(2) span{color:#dfe2ff}
+@media(max-width:1000px){.wstats{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.wstats{grid-template-columns:minmax(0,1fr)}.ws{min-height:150px}}
+.split,.chain,.calc{margin-top:clamp(56px,7vw,100px)}
+.world h3{font-size:clamp(30px,3.4vw,52px);margin-bottom:28px;max-width:20ch}
+.bar{display:flex;height:72px;border-radius:16px;overflow:hidden;gap:3px}
+.bar i{flex:0 0 var(--w);background:#262a36;display:flex;align-items:center;padding:0 12px;font-style:normal;transform-origin:left;transition:transform 1.1s cubic-bezier(.2,.7,.2,1)}
+.bar i span{font-family:var(--mono);font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bar i.us{background:var(--blue);color:#fff}
+.bar:not(.in) i{transform:scaleX(0)}
+.usnote{margin-top:18px;font-size:19px;color:#c4c8db;max-width:52ch}
+@media(max-width:640px){.bar{flex-direction:column;height:auto}.bar i{flex:none;height:48px;width:var(--w);min-width:62%}}
+.chain ol{list-style:none;margin:0 0 24px;padding:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;counter-reset:c}
+.chain li{border-top:2px solid #ffffff33;padding-top:18px;counter-increment:c}
+.chain li::before{content:"0" counter(c);display:block;font-family:var(--mono);font-size:13px;color:#8f97ff;margin-bottom:10px}
+.chain li b{display:block;font-size:24px;font-weight:500;letter-spacing:-.02em}
+.chain li span{color:#a9aec4;font-size:15px}
+.chain li.hot{border-color:var(--loss)}.chain li.hot::before{color:var(--loss)}
+.chain p{font-size:19px;color:#c4c8db;max-width:60ch}
+@media(max-width:760px){.chain ol{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.calc{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:28px 48px;background:#151822;border-radius:22px;padding:clamp(24px,3vw,44px)}
+.calc h3{margin-bottom:22px}
+.calc label{display:block;font-size:18px;margin-bottom:14px;color:#c4c8db}
+.calc output{color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
+.calc input[type=range]{width:100%;height:44px;accent-color:var(--blue);cursor:pointer}
+.ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:13px;color:#8a8fa5}
+.cres{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.cres div{background:#0b0d12;border-radius:16px;padding:18px}
+.cres b{display:block;font-size:clamp(30px,3vw,46px);font-weight:400;letter-spacing:-.04em;line-height:1.05;color:var(--gain);font-variant-numeric:tabular-nums}
+.cres span{color:#a9aec4;font-size:14px}
+.calc .demo{grid-column:1/-1;color:#8a8fa5;margin:0}
+@media(max-width:860px){.calc{grid-template-columns:minmax(0,1fr)}}
+.src{margin-top:40px;font-family:var(--mono);font-size:13px;color:#8a8fa5;max-width:90ch}
+
+.glmsg{display:none;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:min(340px,80%);margin:0;padding:14px 16px;border-radius:14px;font:500 14px/1.45 system-ui,sans-serif;color:#eef0ff;text-align:center;background:rgba(20,22,40,.7);border:1px solid rgba(143,151,255,.5);z-index:3}
+.nogl .glmsg{display:block}
+.nogl #gl{display:none}
+.nogl .frame{background:radial-gradient(circle at 62% 45%,#3a2a18,#111318 70%)}
+@media(prefers-reduced-motion:reduce){.caret,.rec .dot{animation:none}}
+</style>
+</head>
+<body>
+<header>
+  <a class="logo" id="logo" href="#top">ZERO‑WASTE KITCHEN</a>
+  <a class="pill hide" href="#impact">Impact</a>
+  <a class="pill hide" href="#order">Supplier orders</a>
+  <a class="pill dark" href="https://zerowaste-beta.vercel.app">Open the app <i></i></a>
+</header>
+
+<main id="top">
+  <section class="story" id="story">
+    <div class="sticky">
+      <div class="frame" id="frame">
+        <div class="cream" id="cream" aria-hidden="true"></div>
+        <canvas id="gl" aria-hidden="true"></canvas><p class="glmsg" role="status">3D is switched off in this browser. Restart the browser, or turn on hardware acceleration in its settings, then reload.</p><div class="shockF" id="shockF" aria-hidden="true"></div>
+        <div class="vign"></div>
+        <div class="scrim" id="scrim" aria-hidden="true"></div>
+        <div id="boxes" aria-hidden="true"></div>
+        <div class="pxt" id="pxt" aria-hidden="true"><canvas id="pxw" width="8" height="8"></canvas><div class="hint"><span class="w" id="hintW"></span></div></div>
+        <div class="callout" id="callout">
+          <button class="ct" id="ctBtn" type="button" aria-label="Show who else pays for food waste"><b id="ctNum">24%</b><span id="ctLbl" aria-live="polite"><em id="ctWho">WHO PAYS · LANDFILLS</em>OF US LANDFILL IS<br>FOOD WASTE</span></button>
+          <div class="meta"><small id="ctSrc">US EPA</small><div class="dots" id="ctDots"></div></div>
+          </div>
+        <div class="pipe" id="pipe">
+          <svg class="wires" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+            <path data-at=".05" d="M32 16.7C39 16.7 38 50 44 50"/><path data-at=".2" d="M32 50H44"/><path data-at=".35" d="M32 83.3C39 83.3 38 50 44 50"/>
+            <path data-at=".6" d="M44 50C51 50 50 22 56 22"/><path data-at=".75" d="M44 50C51 50 50 66 56 66"/>
+          </svg>
+          <div class="pin gl" data-at=".05" style="--ry:14deg;--d:0s"><small>BIN CAM · TONIGHT</small><b class="num neg">–$7.50</b><span>5 items · 2.05 kg</span></div>
+          <div class="pin gl" data-at=".2" style="--ry:14deg;--d:-1.6s"><small>HISTORY</small><b class="num">12 wk</b><svg class="spark" viewBox="0 0 120 24" aria-hidden="true"><path d="M0 18L10 14L20 16L30 9L40 12L50 6L60 10L70 7L80 13L90 8L100 11L110 5L120 9"/></svg></div>
+          <div class="pin gl" data-at=".35" style="--ry:14deg;--d:-3.2s"><small>SALES · POS</small><b class="num">−18%</b><span>fewer covers Saturday</span></div>
+          <div class="core" data-at=".45"><div><small>AI FORECAST</small><b>41</b><span>bananas needed</span></div></div>
+          <div class="outs">
+            <div class="pout gl dk" data-at=".6" style="--ry:-12deg;--d:-.8s"><small>BANANAS · NEXT 7 DAYS</small>
+              <div class="bars"><i style="--h:58%"></i><i style="--h:70%"></i><i style="--h:70%"></i><i style="--h:81%"></i><i style="--h:93%"></i><i style="--h:70%"></i><i style="--h:35%"></i><em></em></div>
+              <span>needed 41 · <b class="dash">last order 60</b></span></div>
+            <div class="pout gl ord" data-at=".75" style="--ry:-12deg;--d:-2.4s"><small>NEXT ORDER · AUTO‑ADJUSTED</small>
+              <div class="swap"><s>60</s><i>→</i><b>42</b><em>bananas</em></div>
+              <p class="also">spinach 12 → 7.5 kg · bread 40 → 20</p>
+              <div class="otot">saves <b>$104.96</b> this week</div>
+              <a class="olink" href="#order" data-at=".9">Review &amp; send ↓</a></div>
+          </div>
+        </div>
+        <div class="rec" aria-hidden="true"><b><i class="dot"></i>REC</b><span>BIN_CAM_02</span><span id="clock">MON 23:48:12</span><span id="mode">● LIVE</span></div>
+        <div class="worth" aria-hidden="true"><small>value of these bananas</small><b id="money">–$4.00</b></div>
+
+        <div class="dock">
+          <div class="copy">
+            <article class="on poster"><time>The problem</time>
+              <h1>Food is the largest <mark>single contributor</mark> to landfills.</h1>
+              <p>Food waste is a massive climate, resource and hunger issue. Roughly a fifth to a third of the food produced globally is lost or wasted each year, driving about <b>8–10% of global greenhouse gas emissions</b>. Scroll to see what one kitchen can do.</p></article>
+            <article><time>Mon 23:48 · the bin cam</time>
+              <h2 data-s>A webcam and a tablet, clipped to the bin.</h2>
+              <p>Clip it to the bin you already have. The webcam scans every throw as it lands: what it is, how much, how ripe and what it cost. The tablet shows the kitchen tonight's bill in real time: these bananas alone just cost you <span class="neg">–$4.00</span>.</p></article>
+            <article><time>Mon 23:49 · into the model</time>
+              <h2 data-s>Tonight's bin becomes Monday's order.</h2>
+              <p>Every scan joins 12 weeks of bins, deliveries and sales. The AI forecasts what you'll really use and redrafts the supplier order, ready for you to tweak and send. Now rewind: where did this bunch go wrong?</p></article>
+            <article><time>Mon 09:00 · forgotten in the walk‑in</time>
+              <h2 data-s>It went brown on a shelf.</h2>
+              <p>Saturday was slower than the order assumed. A spare bunch sat behind the walk‑in door going soft, and nobody wrote it down. The camera does, every time.</p></article>
+            <article><time>Sat 06:30 · the banana batch</time>
+              <h2 data-s>Back in the batch, it was perfect.</h2>
+              <p>The delivery decided its fate. Zero‑Waste Kitchen compares last week's deliveries with last week's bin and trims this order before it's placed.</p></article>
+            <article><time>Sat 10:12 · into the blender</time>
+              <h2 data-s>Used at its best, not its last.</h2>
+              <p>With the right amount on the shelf, fruit moves while it's fresh. Two ripe bananas, oat milk, ice.</p></article>
+            <article><time>Sat 10:14 · into the cup</time>
+              <h2 data-s>Two banana smoothies.</h2>
+              <p>The same fruit that ended up in the bin, poured into cups instead.</p></article>
+            <article><time>Sat 10:15 · table 7</time>
+              <h2 data-s>Someone actually enjoyed it.</h2>
+              <p>Two smoothies served to table 7, nothing left in the cups. Every order the camera trims is one less tray that never meets a customer.</p></article>
+            <article><time>Sat 10:16 · at the till</time>
+              <h2 data-s>From –$4 in the bin to +$11 at the till.</h2>
+              <p>Two smoothies at $5.50 each: <span class="pos">+$11.00</span> from fruit that would have been thrown away. A $15 swing from one bunch.</p></article>
+            <article><time>And after that · every kitchen</time>
+              <h2 data-s>Now shrink the mountain.</h2>
+              <p>This is one year of wasted food: <b>1.05 billion tonnes</b>. Restaurants and canteens bin <b>290 million tonnes</b> of it, 28%: the first slice a bin cam takes out. Every kitchen that measures its waste stops over‑ordering. Keep scrolling and watch the pile go.</p></article>
+          </div>
+          <div class="log" aria-label="AI analysis log">
+            <div class="hd"><b>zwk‑vision</b><span id="logstep">frame 0001</span></div>
+            <pre id="log"></pre>
+          </div>
+        </div>
+        <div class="bar2"><i id="prog"></i></div>
+      </div>
+      <div class="marks" aria-hidden="true"><b>+</b><div class="mid"><b>+</b><span>SCROLL TO REWIND</span><b>+</b></div><b>+</b></div>
+    </div>
+  </section>
+
+  <section class="world" id="impact">
+    <div class="wtop">
+      <span class="chipw">The problem we're solving</span>
+      <h2 data-s2>The world throws away a fifth of its food.</h2>
+      <p class="wlede">Every year, <b>1.05 billion tonnes</b> of food is wasted: 19% of all the food that reaches shops, restaurants and homes. And at the same time, <b>783 million people</b> go hungry.</p>
+    </div>
+
+    <div class="ticker" aria-live="off">
+      <div class="tk"><span id="tick">0</span><small>tonnes</small></div>
+      <p>of food thrown away worldwide since you opened this page. That's about <b>33 tonnes every second</b>.</p>
+    </div>
+
+    <div class="wstats">
+      <div class="ws"><b data-count="1" data-suf=" billion">0</b><span>meals wasted every day in homes alone, while hundreds of millions go hungry</span></div>
+      <div class="ws"><b data-count="10" data-pre="8–" data-suf="%">0</b><span>of global greenhouse gas emissions come from lost and wasted food</span></div>
+      <div class="ws"><b data-count="1" data-pre="$" data-suf=" trillion">0</b><span>lost to the global economy every year</span></div>
+      <div class="ws"><b data-count="3" data-pre="#" data-suf="">0</b><span>if food loss and waste were a country, it would be the world's third‑largest emitter, after China and the US</span></div>
+    </div>
+
+    <div class="split">
+      <h3>Where it's wasted</h3>
+      <div class="bar" role="img" aria-label="Households 60 percent, food service 28 percent, retail 12 percent">
+        <i style="--w:60%"><span>Homes · 60%</span></i>
+        <i class="us" style="--w:28%"><span>Restaurants · 28%</span></i>
+        <i style="--w:12%"><span>Shops 12%</span></i>
+      </div>
+      <p class="usnote"><b>~290 million tonnes a year</b> are wasted by restaurants, canteens and cafés. That's the part Zero‑Waste Kitchen goes after, one bin at a time.</p>
+    </div>
+
+    <div class="chain">
+      <h3>Why a smaller order matters more than a bigger bin</h3>
+      <ol>
+        <li><b>Grown</b><span>water, land and fertiliser</span></li>
+        <li><b>Shipped</b><span>trucks, cold storage and packaging</span></li>
+        <li><b>Thrown away</b><span>all of that wasted with it</span></li>
+        <li class="hot"><b>Landfill</b><span>rots into methane, ~80× stronger than CO₂ over 20 years</span></li>
+      </ol>
+      <p>Composting what's already gone is good. <b>Never ordering it in the first place is better:</b> it saves the water, the transport and the methane. That's why the camera changes the order, not just the bin.</p>
+    </div>
+
+    <div class="calc">
+      <div class="ctxt">
+        <h3>Now imagine every kitchen did it</h3>
+        <label for="nrest">Restaurants using Zero‑Waste Kitchen: <output id="nout">100</output></label>
+        <input id="nrest" type="range" min="0" max="100" value="33" aria-describedby="calcnote">
+        <div class="ticks"><span>1</span><span>100</span><span>10,000</span><span>1 million</span></div>
+      </div>
+      <div class="cres">
+        <div><b id="rkg">0</b><span>tonnes of food not wasted per year</span></div>
+        <div><b id="rco">0</b><span>tonnes of CO₂e avoided per year</span></div>
+        <div><b id="rcar">0</b><span>cars' yearly emissions avoided</span></div>
+        <div><b id="rusd">0</b><span>kept in restaurants' pockets per year</span></div>
+      </div>
+      <p class="demo" id="calcnote">Estimate. Uses our sample kitchen: 41 kg wasted a week, cut by 31% ≈ 660 kg a year per restaurant; ~2.5 kg CO₂e per kg of food wasted (FAO); ~4.6 t CO₂e per car a year (US EPA); $7.76 per kg at wholesale.</p>
+    </div>
+
+    <p class="src">Sources: UNEP Food Waste Index Report 2024, 2022 data (1.05 bn t, 19% of food available to consumers, 60/28/12 split, 1 bn household meals a day, 783 m hungry); IPCC via UNEP (8–10% of emissions, food loss and waste); UN Climate Change 2024 (~$1 trillion a year); FAO Food Wastage Footprint (third‑largest emitter, ~2.5 kg CO₂e per kg); IPCC AR6 (methane); US EPA (4.6 t CO₂ per car a year). UN goal SDG 12.3: halve food waste by 2030.</p>
+  </section>
+
+  <section class="big g" id="how">
+    <svg class="swoosh" viewBox="0 0 400 460" aria-hidden="true"><path id="sw" d="M380 20C210 30 60 120 70 250S260 430 330 330 250 170 170 230" fill="none" stroke="#3340ff" stroke-width="30" stroke-linecap="round" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/></svg>
+    <h2 data-s2>Your bin sees it. Your order fixes it.</h2>
+    <div class="intro">
+      <div class="term" aria-label="Example weekly report from the AI">
+        <div class="hd">zwk‑vision · weekly report</div>
+        <pre id="report">&gt; scanning 7 days of bin footage…
+&gt; 214 throws classified · 41.0 kg · –$318.40
+&gt; top loss: bread 22 loaves (55%)
+&gt; forecast next week: –$96.00
+&gt; drafting supplier orders… 5 lines adjusted ✓</pre>
+      </div>
+      <div>
+        <p>A webcam over the kitchen bin is all the hardware there is. A vision model identifies every throw, weighs it and prices it at your wholesale cost. Seven days of deliveries against seven days of waste tell it what you'll really use, and next week's order is drafted lighter before it's sent.</p>
+        <div class="btnrow"><a class="pill dark" href="#order">Adjust an order <i></i></a><a class="pill" href="https://zerowaste-beta.vercel.app">Try the live app</a></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="how g">
+    <h3>Four steps. Zero typing.</h3>
+    <div class="cards">
+      <div><b>See</b><code>classify(frame) → banana ×6</code><p>The camera spots every throw and names it, with weight and confidence.</p></div>
+      <div><b>Price</b><code>1.10 kg × $3.64/kg = –$4.00</code><p>Each item is priced at what you paid your supplier, so the loss is in dollars, not guesses.</p></div>
+      <div><b>Predict</b><code>waste_rate(7d) → 30%</code><p>Deliveries against waste forecast what you'll actually use next week.</p></div>
+      <div><b>Send</b><code>order(60) × 0.70 → 42 pcs</code><p>Next week's order is drafted lighter. Tweak it, then send it to the supplier in one tap.</p></div>
+    </div>
+  </section>
+
+  <section class="send g" id="order">
+    <div class="sendgrid">
+      <div class="sendtxt">
+        <h3 data-s2>Adjust the order. Send it. Done.</h3>
+        <p>Every Sunday night the AI drafts next week's order for each supplier from what actually went in your bin. Change anything with + and −, then one tap emails it to the supplier with a CSV attached.</p>
+        <ul class="flow3">
+          <li><span>AI</span><div><b>It drafts the order</b><small>from 7 days of bin logs and deliveries</small></div></li>
+          <li><span>±</span><div><b>You tweak anything</b><small>in the supplier's own pack sizes</small></div></li>
+          <li><span>→</span><div><b>One tap sends it</b><small>email + CSV, straight to the supplier</small></div></li>
+        </ul>
+        <div class="timer"><i></i>About 20 seconds per supplier</div>
+        <div class="kp">
+          <div><b class="bad">$318</b><span>thrown away last week</span></div>
+          <div><b class="good">–31%</b><span>on this week's order</span></div>
+        </div>
+      </div>
+      <div>
+        <div class="app" id="app">
+          <div class="apphd"><div class="av">FF</div><div><b>Fresh Fields Produce</b><small>delivers Mon 06:00</small></div><span class="chip" id="state">Drafted by AI</span></div>
+          <div id="lines"></div>
+          <div class="appft">
+            <div><small>Order total</small><span class="tot" id="tot">$0.00</span> <span class="chip" id="save"></span></div>
+            <div class="acts"><button class="pill" id="csv" type="button">Copy CSV</button><button class="pill dark" id="send" type="button"><u></u><span id="sendt">Send to Fresh Fields →</span></button></div>
+          </div>
+          <div class="sent" id="sent" aria-live="polite">
+            <div class="ck">✓</div>
+            <h4 id="senth">Sent to Fresh Fields Produce</h4>
+            <pre class="mail" id="mail"></pre>
+            <div class="btnrow"><button class="pill" id="again" type="button">Edit and resend</button></div>
+          </div>
+        </div>
+        <p class="demo">Sample kitchen, supplier and prices. This demo sends nothing.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="end" id="demo">
+    <h2 data-s2>Halve food waste by 2030. Start with your bin.</h2>
+    <div class="btnrow"><a class="pill" style="background:#fff;color:#0b0d12" href="https://zerowaste-beta.vercel.app">Open the live app <i style="background:#3340ff"></i></a></div>
+  </section>
+</main>
+<footer><span>Zero‑Waste Kitchen</span><span>Built for Arbiter Hacks V1 · Rethinking Waste</span></footer>
+
+<script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
+<script>
+{
+  const $ = id => document.getElementById(id);
+  const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+  const lerp = (a, b, k) => a + (b - a) * k;
+  const smooth = (a, b, x) => { const k = clamp((x - a) / (b - a), 0, 1); return k * k * (3 - 2 * k); };
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  const colour = s => esc(s).replace(/([+−–-]?\d+(?:\.\d+)?%|\d+(?:\.\d+)? ?(?:kg|pcs|h|m)\b|→ ?\d+)/g, '<span class="hi">$1</span>').replace(/(–\$[\d.]+)/g, '<span class="bad">$1</span>').replace(/(\+\$[\d.]+|✓)/g, '<span class="ok">$1</span>');
+
+  /* ---------- AI voice ---------- */
+  const GLYPHS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789#$%&*<>/";
+  function scramble(el) {
+    const text = el.dataset.t || (el.dataset.t = el.textContent);
+    el.setAttribute("aria-label", text);
+    if (reduce) { el.textContent = text; return; }
+    const start = performance.now(), dur = 700 + text.length * 10;
+    cancelAnimationFrame(el._r);
+    const tick = now => {
+      const k = (now - start) / dur;
+      let out = "";
+      for (let i = 0; i < text.length; i++) {
+        const c = text[i], at = i / text.length;
+        out += c === " " || k > at + .15 ? c : k > at - .25 ? GLYPHS[(Math.random() * GLYPHS.length) | 0] : " ";
+      }
+      el.textContent = out;
+      if (k < 1.2) el._r = requestAnimationFrame(tick); else el.textContent = text;
+    };
+    el._r = requestAnimationFrame(tick);
+  }
+  function typeLines(pre, lines, cps = 90) {
+    cancelAnimationFrame(pre._r);
+    const full = lines.join("\n");
+    if (reduce) { pre.innerHTML = '<span class="lw">' + colour(full) + '</span>'; return; }
+    const t0 = performance.now();
+    const tick = now => {
+      const n = Math.min(full.length, (now - t0) / 1000 * cps);
+      pre.innerHTML = '<span class="lw">' + colour(full.slice(0, n | 0)) + '<span class="caret"></span></span>';
+      if (n < full.length) pre._r = requestAnimationFrame(tick);
+    };
+    pre._r = requestAnimationFrame(tick);
+  }
+
+  /* ---------- story data ---------- */
+  const S = [
+    { clock: "MON 23:48", label: "bananas ×6 · overripe · 0.96", cost: "–$4.00", log: ["> motion in frame · bin_02", "> classify(object) → banana ×6", "  ripeness 0.08 · mass 1.10 kg · conf 0.96", "> price @ wholesale → –$4.00", "> written to waste ledger ✓"] },
+    { clock: "MON 23:48", label: "bin cam · 5 items · 0.97", cost: "–$7.50", log: ["> bin_cam_02 · usb webcam 1080p · tablet", "> detect(frame) → 5 items", "  banana ×6 · tomato · bread · lettuce · orange", "  mass 2.05 kg · conf 0.97", "> tonight's bin → –$7.50 ✓"] },
+    { clock: "MON 23:49", label: "sync · zwk‑model", cost: "–$4.00", log: ["> sync → zwk‑cloud · 5 events", "> join(history 12w, POS, calendar)", "> forecast(bananas, 7d) → 41 pcs", "> draft order: bananas 60 → 42 (pack 6)", "> ready for review ✓"] },
+    { clock: "MON 09:00", label: "bananas ×6 · ripening · 0.93", cost: "–$4.00", log: ["> rewind −14h 48m", "> walk‑in shelf B · bunch untouched 52h", "  ripeness 0.41 · spoil risk 87%", "> cause: Saturday order +30% over use", "> flagged for next order ✓"] },
+    { clock: "SAT 06:30", label: "banana batch · fresh · 0.98", cost: "–$1.00", log: ["> rewind −2d 02h", "> delivery in · bananas 60 pcs", "> compare(deliveries 7d, waste 7d)", "  wasted 18 / 60 → 30%", "> next order: 42 pcs (pack 6) ✓"] },
+    { clock: "SAT 10:12", label: "blender · 2 bananas · 0.97", cost: "+$2.00", log: ["> ticket #2041 · banana smoothie ×2", "> stock pull · banana ×2", "  ripeness 0.97 · peak flavour", "> waste risk: low ✓"] },
+    { clock: "SAT 10:14", label: "smoothie · 420 ml · 0.99", cost: "+$5.00", log: ["> pass check · cup ×2", "> portion 420 ml · within spec", "> nothing to the bin ✓"] },
+    { clock: "SAT 10:15", label: "table 7 · served · 0.95", cost: "+$8.00", log: ["> table 7 served", "> plate return scan · leftovers 0 g", "> nothing wasted ✓"] },
+    { clock: "SAT 10:16", label: "pos · sale · 0.99", cost: "+$11.00", log: ["> POS sale · 2 × $5.50", "> revenue +$11.00", "> swing vs. bin: +$15.00 ✓"] },
+    { clock: "EVERY YEAR", label: "food wasted · world · 1 yr", cost: "1.05B t", log: ["> world food waste · 1.05B t / yr", "> food service share · 290 Mt (28%)", "> kitchens online · scanning the slice", "> forecast orders · stop over‑buying", "> goal: landfill pile → 0 ✓"] }
+  ];
+  const worth = [-4, -4, -4, -4, -1, 2, 5, 8, 11, 11];
+  const arts = [...document.querySelectorAll(".copy article")];
+  const N = arts.length;
+  const hdr = document.querySelector("header"), story = $("story"), money = $("money"), clock = $("clock"), log = $("log"), logstep = $("logstep"), prog = $("prog"), mode = $("mode"), logo = $("logo");
+
+  let liteV = 1, fi = 0;
+  const FACTS = [
+    ["24%", "OF US LANDFILL IS<br>FOOD WASTE", "US EPA", "LANDFILLS"],
+    ["783M", "PEOPLE GO HUNGRY WHILE<br>HOMES BIN 1B MEALS A DAY", "UNEP Food Waste Index 2024", "HUNGRY PEOPLE"],
+    ["28%", "OF FARMLAND GROWS FOOD<br>THAT IS NEVER EATEN", "FAO · Food Wastage Footprint", "THE LAND"],
+    ["250 km³", "OF WATER A YEAR GROWS<br>FOOD THAT GETS BINNED", "FAO · Food Wastage Footprint", "WATER"],
+    ["8–10%", "OF ALL GREENHOUSE GAS<br>EMISSIONS ON EARTH", "UNEP · IPCC", "THE AIR · CO₂"],
+    ["$1T", "LOST TO FOOD WASTE<br>EVERY SINGLE YEAR", "UN Climate Change 2024", "ALL OF US"]
+  ];
+  {
+    const dots = $("ctDots"), w = $("hintW"), word = matchMedia("(pointer:coarse)").matches ? "tap here" : "click here";
+    dots.innerHTML = FACTS.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("");
+    w.innerHTML = [...word].map((c, i) => `<span style="--i:${i}">${c === " " ? "&nbsp;" : c}</span>`).join("");
+    const btn = $("ctBtn");
+    const nextFact = () => {
+      fi = (fi + 1) % FACTS.length; window.zwkFact = fi; btn.classList.add("out");
+      if (!matchMedia("(prefers-reduced-motion:reduce)").matches) { const gl = $("gl"), fl = $("shockF"); [gl, fl].forEach(el => { el.classList.remove("shock"); void el.offsetWidth; el.classList.add("shock"); }); }
+      setTimeout(() => {
+        const f = FACTS[fi]; $("ctNum").textContent = f[0]; $("ctNum").style.fontSize = f[0].length > 5 ? "32px" : ""; $("ctLbl").innerHTML = '<em id="ctWho">WHO PAYS · ' + f[3] + "</em>" + f[1]; $("ctSrc").textContent = f[2];
+        [...dots.children].forEach((d, i) => d.classList.toggle("on", i === fi)); btn.classList.remove("out");
+      }, matchMedia("(prefers-reduced-motion:reduce)").matches ? 0 : 190);
+    };
+    {
+      const pxt = $("pxt"), cv = $("pxw"), cx = cv.getContext("2d"), cur = document.createElement("i"), hint = pxt.querySelector(".hint");
+      const C = 8, Q = 4, still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+      let lastN = 0; window.zwkBurst = -9e9;
+      const draw = now => {
+        requestAnimationFrame(draw);
+        pxt.style.opacity = liteV;
+        const T = window.zwkT; if (liteV < .03 || !T) return;
+        const N = Math.max(8, Math.round(T.r * 2.9 / C));
+        if (N !== lastN) { cv.width = cv.height = N * Q; cv.style.width = cv.style.height = N * C + "px"; lastN = N; }
+        cv.style.transform = `translate(${T.x - N * C / 2}px,${T.y - N * C / 2}px)`;
+        cur.style.left = T.x + "px"; cur.style.top = T.y + "px";
+        hint.style.left = T.x + "px"; hint.style.top = Math.min(T.hy + 4, pxt.clientHeight - 40) + "px";
+      };
+      requestAnimationFrame(draw);
+      const off = performance.now() % 1600;
+      cur.style.animationDelay = -off + "ms";
+      [...$("hintW").children].forEach((sp, i) => sp.style.animationDelay = (704 + i * 45 - off) + "ms");
+    }
+    $("frame").addEventListener("click", e => { if (liteV < .5 || e.target.closest("a")) return; window.zwkBurst = performance.now(); nextFact(); });
+  }
+  const frameD = $("frame"), cream = $("cream"), callout = $("callout"), logEl = document.querySelector(".log"), pipe = $("pipe"), pipeEls = [...pipe.querySelectorAll("[data-at]")];
+  const mkBox = cls => { const d = document.createElement("div"); d.className = "box " + cls; d.innerHTML = '<i></i><i></i><i></i><i></i><span class="lab"></span>' + (cls === "main" ? '<span class="scanl"></span>' : ""); $("boxes").appendChild(d); return d; };
+  const mainBox = mkBox("main"), scanl = mainBox.querySelector(".scanl");
+  function typeLabel(el, txt, cost) {
+    const lab = el.querySelector(".lab"), cls = cost.startsWith("+") ? "up" : "";
+    if (reduce) { lab.innerHTML = `${esc(txt)}<em class="${cls}">${esc(cost)}</em>`; return; }
+    const t0 = performance.now();
+    cancelAnimationFrame(lab._r);
+    const tick = now => {
+      const n = (now - t0) / 1000 * 60;
+      lab.innerHTML = esc(txt.slice(0, n | 0)) + (n >= txt.length ? `<em class="${cls}">${esc(cost)}</em>` : "▌");
+      if (n < txt.length + 1) lab._r = requestAnimationFrame(tick);
+    };
+    lab._r = requestAnimationFrame(tick);
+  }
+
+  let cur = -1;
+  function setStep(i) {
+    if (i === cur) return;
+    cur = i;
+    arts.forEach((a, j) => a.classList.toggle("on", j === i));
+    const sh = arts[i].querySelector("[data-s]"); if (sh) scramble(sh);
+    typeLines(log, S[i].log);
+    typeLabel(mainBox, S[i].label, S[i].cost);
+    logstep.textContent = "frame " + String(1 + i * 137).padStart(4, "0");
+  }
+
+  let target = 0, T = 0, px = -9999, py = -9999;
+  const readScroll = () => {
+    const ex = innerHeight * 1.8, h = (story.offsetHeight - innerHeight - ex) / (N - 1);
+    target = clamp((scrollY - story.offsetTop) / h, 0, N - 1);
+    window.zwkPile = clamp((scrollY - story.offsetTop - h * (N - 1)) / (ex * .9), 0, 1);
+  };
+  addEventListener("scroll", readScroll, { passive: true });
+  addEventListener("pointermove", e => { px = e.clientX; py = e.clientY; });
+  readScroll();
+
+  const sw = $("sw"), seen = new Set();
+  const io = new IntersectionObserver(es => es.forEach(e => {
+    if (!e.isIntersecting || seen.has(e.target)) return;
+    seen.add(e.target);
+    if (e.target.id === "report") typeLines(e.target, e.target.textContent.split("\n"), 70);
+    else scramble(e.target);
+  }), { threshold: .4 });
+  document.querySelectorAll("[data-s2]").forEach(el => io.observe(el));
+  io.observe($("report"));
+
+  const moneyL = document.querySelector(".worth small");
+  function ui(t, time) {
+    const step = Math.round(t);
+    setStep(step);
+    const i = Math.min(N - 2, Math.floor(t)), k = t - i;
+    const v = lerp(worth[i], worth[i + 1], k);
+    const wl = t > 8.5 ? (window.zwkWL || 0) : -1;
+    if (wl >= 0) { const left = 1.05 * (1 - wl); money.textContent = left < .005 ? "0 t" : left.toFixed(2) + "B t"; money.classList.toggle("up", wl > .97); }
+    else { money.textContent = (v < 0 ? "–$" : "+$") + Math.abs(v).toFixed(2); money.classList.toggle("up", v >= 0); }
+    if (moneyL) moneyL.textContent = wl >= 0 ? "food wasted per year" : "value of these bananas";
+    const sec = 59 - Math.floor(time * 2) % 60;
+    clock.textContent = S[step].clock + (step < N - 1 ? ":" + String(sec).padStart(2, "0") : "");
+    const speed = Math.abs(target - T);
+    mode.textContent = t < 1.5 ? "● LIVE" : t < 2.5 ? "⇄ SYNC" : speed > .01 ? "◀◀ REWIND ×" + (2 + Math.round(speed * 60)) : "❚❚ PAUSED";
+    prog.style.width = (t / (N - 1) * 100) + "%";
+    const pv = clamp(1 - (Math.abs(t - 2) - .3) * 5, 0, 1), pk = clamp((t - 1.5) / .5, 0, 1);
+    pipe.style.opacity = pv; pipe.classList.toggle("live", pv > .5);
+    logEl.style.opacity = innerWidth > 820 ? 1 - pv : 1;
+    const lite = 1 - smooth(.3, .7, t);
+    liteV = lite; { const zm = smooth(.5, .85, t) * (1 - smooth(1.2, 1.55, t)); $("scrim").style.opacity = zm; document.querySelector(".worth").style.opacity = innerWidth <= 820 ? 1 - zm : ""; } cream.style.opacity = lite; callout.style.opacity = lite; callout.classList.toggle("live", lite > .5); frameD.classList.toggle("lite", lite > .5);
+    pipeEls.forEach(e => e.classList.toggle("on", pk >= +e.dataset.at));
+    const r = sw.closest("section").getBoundingClientRect();
+    sw.setAttribute("stroke-dashoffset", 1 - clamp((innerHeight - r.top) / (innerHeight * 1.1), 0, 1));
+    const inStory = scrollY < story.offsetTop + story.offsetHeight - innerHeight + 40;
+    logo.style.color = inStory ? "#fff" : "var(--ink)";
+    hdr.classList.toggle("solid", !inStory);
+  }
+
+  /* ---------- order editor ---------- */
+  const items = [
+    { n: "Bananas", u: "pcs", pack: 6, price: .42, last: 60, ai: 42, why: "wasted 18 of 60 → −30%" },
+    { n: "Baby spinach", u: "kg", pack: 1.5, price: 6.2, last: 12, ai: 7.5, why: "wasted 4.8 of 12 kg → −40%" },
+    { n: "Sourdough loaves", u: "loaves", pack: 1, price: 3.1, last: 40, ai: 20, why: "wasted 22 of 40 → −50% (cap)" },
+    { n: "Vine tomatoes", u: "kg", pack: 2, price: 2.8, last: 20, ai: 18, why: "wasted 2 of 20 kg → −10%" },
+    { n: "Oat milk", u: "L", pack: 1, price: 1.9, last: 30, ai: 29, why: "wasted 1.5 of 30 L → −5%" }
+  ];
+  let q = items.map(x => x.ai), sentAt = "";
+  const fmt = v => "$" + v.toFixed(2);
+  const qty = (v, it) => (it.pack % 1 ? v.toFixed(1) : String(v));
+  function drawOrder() {
+    $("lines").innerHTML = items.map((it, i) => `<div class="ln"><div><b>${esc(it.n)}</b>${q[i] === it.ai ? '<span class="tag">AI pick</span>' : '<span class="tag ed">edited</span>'}</div>
+      <div class="stp"><button type="button" data-i="${i}" data-d="-1" aria-label="Fewer ${esc(it.n)}">−</button><output>${qty(q[i], it)} <small>${esc(it.u)}</small></output><button type="button" data-i="${i}" data-d="1" aria-label="More ${esc(it.n)}">+</button></div>
+      <div class="lt">${fmt(q[i] * it.price)}</div><small class="why">last week ${qty(it.last, it)} ${esc(it.u)} · ${esc(it.why)}</small></div>`).join("");
+    const tot = q.reduce((s, v, i) => s + v * items[i].price, 0);
+    const lastTot = items.reduce((s, it) => s + it.last * it.price, 0);
+    $("tot").textContent = fmt(tot);
+    $("save").textContent = "−" + fmt(lastTot - tot) + " vs last week";
+    $("state").textContent = q.every((v, i) => v === items[i].ai) ? "Drafted by AI" : "Edited by you";
+  }
+  $("lines").addEventListener("click", e => {
+    const b = e.target.closest("button[data-i]");
+    if (!b) return;
+    const i = +b.dataset.i, it = items[i];
+    q[i] = clamp(Math.round((q[i] + it.pack * +b.dataset.d) * 10) / 10, 0, it.last * 2);
+    drawOrder(); snap();
+  });
+  const csv = () => "item,quantity,unit,unit_price,line_total\n" + items.map((it, i) => `${it.n},${qty(q[i], it)},${it.u},${it.price.toFixed(2)},${(q[i] * it.price).toFixed(2)}`).join("\n");
+  $("csv").addEventListener("click", async () => {
+    const b = $("csv");
+    try { await navigator.clipboard.writeText(csv()); b.textContent = "Copied ✓"; } catch { b.textContent = "Copy blocked"; }
+    setTimeout(() => b.textContent = "Copy CSV", 1600);
+  });
+  function showSent() {
+    const lines = items.map((it, i) => q[i] ? `• ${it.n} — ${qty(q[i], it)} ${it.u}` : null).filter(Boolean);
+    $("senth").textContent = "Sent to Fresh Fields Produce · " + sentAt;
+    $("sent").classList.add("on");
+    const mail = ["To: orders@freshfields.example", "Subject: Order for Mon 06:00 — Sample Bistro", "", "Hi Fresh Fields team,", "please deliver on Monday at 06:00:", ...lines, "", "Total " + $("tot").textContent + " · CSV attached", "Thanks!"];
+    typeLines($("mail"), mail, 160);
+  }
+  $("send").addEventListener("click", () => {
+    const b = $("send");
+    if (b.classList.contains("busy")) return;
+    b.classList.add("busy"); $("sendt").textContent = "Sending…";
+    setTimeout(() => {
+      const d = new Date();
+      sentAt = String(d.getHours()).padStart(2, "0") + ":" + String(d.getMinutes()).padStart(2, "0");
+      showSent(); snap();
+      b.classList.remove("busy"); $("sendt").textContent = "Send to Fresh Fields →";
+    }, reduce ? 50 : 1000);
+  });
+  $("again").addEventListener("click", () => { $("sent").classList.remove("on"); sentAt = ""; snap(); });
+  function snap() { window.claude?.hot?.snapshot?.(() => ({ q, sentAt })); }
+  const boot = d => {
+    if (d && Array.isArray(d.q) && d.q.length === items.length) q = d.q.map(Number);
+    drawOrder();
+    if (d && d.sentAt) { sentAt = d.sentAt; showSent(); }
+    snap();
+  };
+  window.claude?.hot?.ready ? window.claude.hot.ready(boot) : boot(window.claude?.hot?.data ?? {});
+
+
+  /* ---------- world impact ---------- */
+  {
+    const t0 = performance.now(), PER_S = 1.05e9 / (365.25 * 86400), tick = $("tick");
+    const nf = new Intl.NumberFormat("en-US");
+    setInterval(() => { tick.textContent = nf.format(Math.floor((performance.now() - t0) / 1000 * PER_S)); }, reduce ? 1000 : 90);
+    const cio = new IntersectionObserver(es => es.forEach(e => {
+      if (!e.isIntersecting) return;
+      cio.unobserve(e.target);
+      const el = e.target;
+      if (el.classList.contains("bar")) { el.classList.add("in"); return; }
+      const n = +el.dataset.count, pre = el.dataset.pre || "", suf = el.dataset.suf || "", s = performance.now();
+      const step = now => { const k = reduce ? 1 : Math.min(1, (now - s) / 1200), v = Math.round(n * (1 - (1 - k) ** 3)); el.textContent = pre + v + suf; if (k < 1) requestAnimationFrame(step); };
+      requestAnimationFrame(step);
+    }), { threshold: .5 });
+    document.querySelectorAll("[data-count], .bar").forEach(el => cio.observe(el));
+
+    const KG = 660, CO2 = 2.5, CAR = 4600, USD = 7.76;
+    const short = v => v >= 1e9 ? (v / 1e9).toFixed(1) + " bn" : v >= 1e6 ? (v / 1e6).toFixed(1) + " m" : v >= 1e4 ? Math.round(v / 1e3) + "k" : nf.format(Math.round(v));
+    const range = $("nrest");
+    function calc() {
+      const n = Math.max(1, Math.round(10 ** (range.value / 100 * 6)));
+      $("nout").textContent = nf.format(n);
+      $("rkg").textContent = short(n * KG / 1000);
+      $("rco").textContent = short(n * KG * CO2 / 1000);
+      $("rcar").textContent = short(n * KG * CO2 / CAR);
+      $("rusd").textContent = "$" + short(n * KG * USD);
+    }
+    range.addEventListener("input", calc); calc();
+  }
+
+  /* ---------- WebGL ---------- */
+  let gl = null;
+  try { if (window.THREE) gl = start(); } catch (e) { console.error(e); }
+  if (!gl) document.documentElement.classList.add("nogl");
+  else { const cv = $("gl"); let lostAt = 0;
+    cv.addEventListener("webglcontextlost", () => { lostAt = performance.now(); setTimeout(() => { if (lostAt) document.documentElement.classList.add("nogl"); }, 2500); });
+    cv.addEventListener("webglcontextrestored", () => { lostAt = 0; document.documentElement.classList.remove("nogl"); }); }
+
+  function loop(now) {
+    requestAnimationFrame(loop);
+    T = reduce ? target : T + (target - T) * .1;
+    ui(T, now / 1000);
+    if (gl) gl(T, now / 1000);
+  }
+  requestAnimationFrame(loop);
+
+  function start() {
+    const R = THREE;
+    R.ColorManagement.legacyMode = false;
+    const frameEl = $("frame"), canvas = $("gl");
+    const renderer = new R.WebGLRenderer({ canvas, antialias: true, alpha: true }); renderer.setClearColor(0x000000, 0);
+    let dpr = Math.min(devicePixelRatio, 1.5); renderer.setPixelRatio(dpr);
+    renderer.outputEncoding = R.sRGBEncoding;
+    renderer.toneMapping = R.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.45;
+    renderer.shadowMap.enabled = true;
+    renderer.shadowMap.type = R.PCFSoftShadowMap;
+    const scene = new R.Scene();
+    const camera = new R.PerspectiveCamera(30, 1, .1, 200);
+    camera.position.set(0, 5.2, 12);
+    const V = (x, y, z) => new R.Vector3(x, y, z);
+    let seed = 11; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    const tmp = new R.Color();
+
+    function tex(w, h, draw, srgb = true) {
+      const c = document.createElement("canvas"); c.width = w; c.height = h;
+      const x = c.getContext("2d"); draw(x, w, h);
+      const t = new R.CanvasTexture(c);
+      if (srgb) t.encoding = R.sRGBEncoding;
+      t.anisotropy = 8; t.wrapS = t.wrapT = R.RepeatWrapping;
+      return [t, x];
+    }
+    function blob(x, cx, cy, r, col, a) {
+      const g = x.createRadialGradient(cx, cy, 0, cx, cy, r);
+      g.addColorStop(0, `rgba(${col},${a})`); g.addColorStop(1, `rgba(${col},0)`);
+      x.fillStyle = g; x.beginPath(); x.arc(cx, cy, r, 0, 7); x.fill();
+    }
+    function fuzz(x, cx, cy, r, n, cols) {
+      for (let i = 0; i < n; i++) {
+        const a = rnd() * 6.28, d = Math.sqrt(rnd()) * r;
+        blob(x, cx + Math.cos(a) * d, cy + Math.sin(a) * d, 2 + rnd() * 6, cols[i % cols.length], .35 + rnd() * .4);
+      }
+    }
+
+    /* studio background */
+    const [bgTex] = tex(512, 512, (x, w, h) => {
+      const g = x.createRadialGradient(w * .62, h * .42, 10, w * .62, h * .42, w * .75);
+      g.addColorStop(0, "#33363f"); g.addColorStop(.55, "#1a1c22"); g.addColorStop(1, "#0c0d10");
+      x.fillStyle = g; x.fillRect(0, 0, w, h);
+    });
+    scene.background = null;
+
+    const env = new R.Scene();
+    env.add(new R.Mesh(new R.SphereGeometry(30, 24, 16), new R.MeshBasicMaterial({ color: 0x15161b, side: R.BackSide })));
+    [[0, 12, 2, 16, 6, 2.6], [-12, 4, 6, 5, 10, 2.2], [12, 5, 2, 4, 10, 1.4], [0, 2, -14, 18, 4, .7]].forEach(([x, y, z, w, h, s]) => {
+      const m = new R.Mesh(new R.PlaneGeometry(w, h), new R.MeshBasicMaterial({ color: new R.Color(s, s, s * 1.04), side: R.DoubleSide }));
+      m.position.set(x, y, z); m.lookAt(0, 0, 0); env.add(m);
+    });
+    scene.environment = new R.PMREMGenerator(renderer).fromScene(env, .02).texture;
+
+    const world = new R.Group(); scene.add(world);
+    const key = new R.DirectionalLight(0xfff3e2, 3.4);
+    key.castShadow = true; key.shadow.mapSize.set(1024, 1024);
+    Object.assign(key.shadow.camera, { left: -7, right: 7, top: 7, bottom: -7, near: .5, far: 40 });
+    key.shadow.bias = -.0004; key.shadow.normalBias = .03; key.shadow.radius = 6;
+    key.target = world; scene.add(key);
+    const fill = new R.DirectionalLight(0xc8d2ff, 1.1); fill.position.set(-8, 3, 6); scene.add(fill);
+    const rim = new R.DirectionalLight(0x8f97ff, 1.6); rim.position.set(-5, 5, -9); scene.add(rim);
+    scene.add(new R.HemisphereLight(0xdfe4ff, 0x2a2018, .6));
+
+    /* on-object scan: a band of light that sweeps over each object's own surface */
+    const SU = { uScanY: { value: -99 }, uScanW: { value: .03 }, uScanOn: { value: 0 } };
+    function scanify(m) {
+      if (!m || m._sc || !m.isMeshStandardMaterial) return;
+      m._sc = 1;
+      m.onBeforeCompile = sh => {
+        Object.assign(sh.uniforms, SU);
+        sh.vertexShader = "varying vec3 vScanW;\n" + sh.vertexShader.replace("#include <project_vertex>", "#include <project_vertex>\n  vScanW = (modelMatrix * vec4(transformed, 1.0)).xyz;");
+        sh.fragmentShader = "varying vec3 vScanW;\nuniform float uScanY;\nuniform float uScanW;\nuniform float uScanOn;\n" + sh.fragmentShader.replace("#include <emissivemap_fragment>",
+          `#include <emissivemap_fragment>
+  float sd = abs(vScanW.y - uScanY);
+  float band = exp(-sd / uScanW);
+  vec2 gp = fract(vScanW.xz * 6.0);
+  float grid = (step(.94, gp.x) + step(.94, gp.y) + step(.94, fract(vScanW.y * 6.0))) * exp(-sd / (uScanW * 9.0));
+  totalEmissiveRadiance += vec3(.45, .5, 1.0) * uScanOn * (band * 1.6 + grid * .16);`);
+      };
+    }
+
+    const std = (c, r = .5, m = 0, extra = {}) => new R.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, extra));
+    const phys = o => new R.MeshPhysicalMaterial(o);
+    const glass = phys({ color: 0xffffff, transmission: 1, roughness: .04, thickness: .35, ior: 1.45, transparent: true, clearcoat: 1, clearcoatRoughness: .05 });
+    const plastic = phys({ color: 0xffffff, transmission: .92, roughness: .12, thickness: .2, ior: 1.4, transparent: true });
+
+    /* ---------- banana ---------- */
+    const ripe = [[62, 42, 22], [112, 78, 34], [205, 160, 48], [240, 205, 62], [226, 214, 86]];
+    const ripeCol = r => { const x = r * 4, i = Math.min(3, Math.floor(x)), k = x - i; return `rgb(${ripe[i].map((v, j) => Math.round(lerp(v, ripe[i + 1][j], k)))})`; };
+    const fib = Array.from({ length: 220 }, () => [rnd() * 256, rnd() * .12 + .03, rnd() > .5]);
+    const sugar = Array.from({ length: 520 }, () => [rnd() * 1024, rnd() * 256, .6 + rnd() * 2.4, rnd()]);
+    const bruise = Array.from({ length: 14 }, () => [80 + rnd() * 864, rnd() * 256, 18 + rnd() * 44, rnd()]);
+    function paintBanana(x, r) {
+      x.fillStyle = ripeCol(r); x.fillRect(0, 0, 1024, 256);
+      const g = x.createLinearGradient(0, 0, 1024, 0);
+      g.addColorStop(0, `rgba(${r > .6 ? "90,110,30" : "60,40,18"},.75)`); g.addColorStop(.1, "rgba(0,0,0,0)");
+      g.addColorStop(.9, "rgba(0,0,0,0)"); g.addColorStop(1, "rgba(35,24,10,.85)");
+      x.fillStyle = g; x.fillRect(0, 0, 1024, 256);
+      for (const [y, a, light] of fib) { x.strokeStyle = light ? `rgba(255,240,200,${a * .6})` : `rgba(60,40,10,${a})`; x.lineWidth = 1 + (y % 2); x.beginPath(); x.moveTo(0, y); x.lineTo(1024, y + Math.sin(y) * 3); x.stroke(); }
+      for (let i = 0; i < 5; i++) { x.strokeStyle = "rgba(70,50,20,.22)"; x.lineWidth = 3; x.beginPath(); x.moveTo(0, i * 51.2); x.lineTo(1024, i * 51.2); x.stroke(); }
+      const a = clamp(1 - r * 1.25, 0, 1);
+      if (a > 0) {
+        for (const [bx, by, br, q] of bruise) blob(x, bx, by, br, "52,30,12", a * (.5 + q * .4));
+        for (const [sx, sy, sr, q] of sugar) if (q < a * 1.2) { x.fillStyle = `rgba(40,24,10,${.55 + q * .4})`; x.beginPath(); x.ellipse(sx, sy, sr * 1.6, sr, 0, 0, 7); x.fill(); }
+      }
+      if (r < .2) { x.fillStyle = `rgba(28,18,8,${(.2 - r) / .2 * .55})`; x.fillRect(0, 0, 1024, 256); }
+    }
+    const [banTex, banCtx] = tex(1024, 256, x => paintBanana(x, 0));
+    const [banBump] = tex(1024, 256, x => { x.fillStyle = "#808080"; x.fillRect(0, 0, 1024, 256); for (const [y, a] of fib) { x.strokeStyle = `rgba(${a > .08 ? 255 : 0},${a > .08 ? 255 : 0},${a > .08 ? 255 : 0},.25)`; x.beginPath(); x.moveTo(0, y); x.lineTo(1024, y); x.stroke(); } }, false);
+    const banMat = std(0xffffff, .68, 0, { map: banTex, bumpMap: banBump, bumpScale: .015 });
+    const [rotTex] = tex(1024, 256, x => { paintBanana(x, 0); fuzz(x, 300, 120, 60, 70, ["235,235,225", "180,190,160"]); fuzz(x, 760, 160, 40, 40, ["230,230,220"]); });
+    const rotMat = std(0xffffff, .75, 0, { map: rotTex, bumpMap: banBump, bumpScale: .02 });
+
+    const curve = new R.CatmullRomCurve3([V(-1.7, .8, 0), V(-.95, -.08, .05), V(0, -.45, 0), V(.95, -.2, -.05), V(1.7, .62, 0)]);
+    const TUB = 120, RAD = 36;
+    const banGeo = new R.TubeGeometry(curve, TUB, .36, RAD, false);
+    {
+      const p = banGeo.attributes.position;
+      for (let i = 0; i <= TUB; i++) {
+        const u = i / TUB, c = curve.getPointAt(u), taper = Math.max(.13, Math.pow(Math.sin(Math.PI * u), .5));
+        for (let j = 0; j <= RAD; j++) {
+          const k = i * (RAD + 1) + j, s = taper * (1 - .085 * Math.abs(Math.cos(2.5 * j / RAD * Math.PI * 2)));
+          p.setXYZ(k, c.x + (p.getX(k) - c.x) * s, c.y + (p.getY(k) - c.y) * s, c.z + (p.getZ(k) - c.z) * s);
+        }
+      }
+      banGeo.computeVertexNormals();
+    }
+    const stemGeo = new R.CylinderGeometry(.07, .1, .45, 10), tipGeo = new R.SphereGeometry(.065, 10, 8);
+    const stemMat = std(0x4a3a1c, .85), tipMat = std(0x241a0c, .9);
+    const p0 = curve.getPointAt(0), t0 = curve.getTangentAt(0);
+    function banana(mat) {
+      const g = new R.Group();
+      g.add(new R.Mesh(banGeo, mat));
+      const stem = new R.Mesh(stemGeo, stemMat);
+      stem.position.copy(p0).addScaledVector(t0, -.18);
+      stem.quaternion.setFromUnitVectors(V(0, 1, 0), t0.clone().negate());
+      const tip = new R.Mesh(tipGeo, tipMat); tip.position.copy(curve.getPointAt(1));
+      g.add(stem, tip);
+      return g;
+    }
+    function bunch(mat) {
+      const g = new R.Group();
+      [[-.42, 0, -.06], [-.14, 0, .02], [.14, 0, -.02], [.42, 0, .06], [-.25, .32, .1], [.22, .3, -.08]].forEach(([ang, lift, tilt]) => {
+        const b = banana(mat), h = new R.Group();
+        b.position.set(-p0.x, -p0.y, -p0.z); h.add(b);
+        h.rotation.set(tilt, ang, -.08); h.position.y = lift; g.add(h);
+      });
+      const crown = new R.Mesh(new R.CylinderGeometry(.2, .26, .55, 14), stemMat);
+      crown.rotation.z = Math.PI / 2; crown.position.x = -.15; g.add(crown);
+      return g;
+    }
+    const ray = new R.Raycaster(), floorP = new R.Plane(V(0, 1, 0), 0), hitP = V(0, 0, 0), ndc = new R.Vector2();
+    const bunchBase = { ox: 0, oz: 0, vx: 0, vz: 0 };
+    const centre = o => { const b = new R.Box3().setFromObject(o); const c = b.getCenter(V(0, 0, 0)); o.position.x -= c.x; o.position.z -= c.z; o.position.y -= b.min.y; return o; };
+    const onFloor = (o, x, z, ry = 0) => { o.rotation.y = ry; o.updateMatrixWorld(true); const b = new R.Box3().setFromObject(o); o.position.set(x, o.position.y - b.min.y, z); return o; };
+
+    /* ---------- rotten food ---------- */
+    function tomato(scale = 1) {
+      const geo = new R.SphereGeometry(.55, 64, 48), p = geo.attributes.position, n = V(0, 0, 0), rotDir = V(.6, .1, .8).normalize();
+      for (let i = 0; i < p.count; i++) {
+        n.set(p.getX(i), p.getY(i), p.getZ(i)).normalize();
+        let r = .55 * (1 + .035 * Math.cos(5 * Math.atan2(n.z, n.x)) * (1 - Math.abs(n.y)));
+        if (n.y > .75) r -= .08 * (n.y - .75) * 4;
+        const d = n.dot(rotDir);
+        if (d > .55) r -= (d - .55) * .22 + .015 * Math.sin(n.x * 40) * Math.sin(n.y * 37);
+        p.setXYZ(i, n.x * r, n.y * r * .84, n.z * r);
+      }
+      geo.computeVertexNormals();
+      const [map] = tex(512, 256, x => {
+        const g = x.createLinearGradient(0, 0, 0, 256); g.addColorStop(0, "#7a3412"); g.addColorStop(.25, "#b0261a"); g.addColorStop(1, "#8f1d14");
+        x.fillStyle = g; x.fillRect(0, 0, 512, 256);
+        for (let i = 0; i < 40; i++) blob(x, rnd() * 512, 40 + rnd() * 200, 10 + rnd() * 30, "200,60,40", .15);
+        blob(x, 150, 150, 80, "58,28,12", .95); blob(x, 150, 150, 110, "90,40,16", .5);
+        fuzz(x, 150, 150, 55, 90, ["240,240,232", "200,210,185", "170,185,150"]);
+      });
+      const [rough] = tex(512, 256, x => { x.fillStyle = "#3c3c3c"; x.fillRect(0, 0, 512, 256); blob(x, 150, 150, 110, "255,255,255", 1); }, false);
+      const m = phys({ map, roughnessMap: rough, roughness: 1, clearcoat: .6, clearcoatRoughness: .25 });
+      const g = new R.Group(), body = new R.Mesh(geo, m); g.add(body);
+      const cal = std(0x55602c, .8);
+      for (let i = 0; i < 5; i++) { const l = new R.Mesh(new R.SphereGeometry(.2, 12, 8), cal); l.scale.set(1, .1, .3); const a = i / 5 * 6.28; l.position.set(Math.cos(a) * .13, .44, Math.sin(a) * .13); l.rotation.y = -a; l.rotation.z = -.35; g.add(l); }
+      const st = new R.Mesh(new R.CylinderGeometry(.03, .04, .14, 8), cal); st.position.y = .5; g.add(st);
+      g.scale.setScalar(scale);
+      return g;
+    }
+    function breadSlice() {
+      const s = new R.Shape();
+      s.moveTo(-.5, -.55); s.lineTo(.5, -.55); s.lineTo(.5, .25);
+      s.bezierCurveTo(.64, .45, .52, .7, .28, .66); s.bezierCurveTo(.12, .76, -.12, .76, -.28, .66);
+      s.bezierCurveTo(-.52, .7, -.64, .45, -.5, .25); s.closePath();
+      const geo = new R.ExtrudeGeometry(s, { depth: .16, bevelEnabled: true, bevelThickness: .035, bevelSize: .04, bevelSegments: 4, curveSegments: 28 });
+      const [crumb] = tex(512, 512, x => {
+        x.fillStyle = "#e4c896"; x.fillRect(0, 0, 512, 512);
+        for (let i = 0; i < 600; i++) { x.fillStyle = `rgba(150,110,60,${.15 + rnd() * .35})`; x.beginPath(); x.ellipse(rnd() * 512, rnd() * 512, 1 + rnd() * 5, 1 + rnd() * 3, rnd() * 3, 0, 7); x.fill(); }
+        for (let i = 0; i < 300; i++) { x.fillStyle = `rgba(255,248,230,${rnd() * .4})`; x.fillRect(rnd() * 512, rnd() * 512, 2, 2); }
+        [[150, 140, 55], [360, 330, 40], [120, 380, 30]].forEach(([cx, cy, r]) => { blob(x, cx, cy, r * 1.6, "235,240,225", .7); fuzz(x, cx, cy, r, 60, ["70,120,100", "40,90,80", "120,150,110", "230,235,220"]); });
+      });
+      crumb.repeat.set(.8, .8); crumb.offset.set(.4, .45);
+      const g = new R.Mesh(geo, [std(0xffffff, .9, 0, { map: crumb }), std(0x8a4b1e, .7)]);
+      return g;
+    }
+    function lettuce(tint = 0) {
+      const geo = new R.PlaneGeometry(1.5, 1.2, 48, 40), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i);
+        const edge = smooth(.35, .7, Math.hypot(x / .75, y / .6));
+        p.setZ(i, .28 * x * x + .12 * Math.sin(y * 3) + .07 * Math.sin(x * 24 + y * 11) * edge + .05 * Math.sin(y * 21) * edge);
+      }
+      geo.computeVertexNormals();
+      const [alpha] = tex(256, 256, x => { x.fillStyle = "#000"; x.fillRect(0, 0, 256, 256); x.fillStyle = "#fff"; x.beginPath(); for (let a = 0; a <= 6.3; a += .05) { const r = 118 + 8 * Math.sin(a * 13) + 5 * Math.sin(a * 29); x.lineTo(128 + Math.cos(a) * r, 128 + Math.sin(a) * r * .95); } x.fill(); }, false);
+      const [map] = tex(512, 512, x => {
+        const g = x.createRadialGradient(256, 256, 20, 256, 256, 260);
+        g.addColorStop(0, tint ? "#b8b75a" : "#9fbd52"); g.addColorStop(.6, tint ? "#8d8a3a" : "#6f9a34"); g.addColorStop(1, "#6b5a24");
+        x.fillStyle = g; x.fillRect(0, 0, 512, 512);
+        x.strokeStyle = "rgba(230,240,190,.55)"; x.lineWidth = 7; x.beginPath(); x.moveTo(256, 512); x.lineTo(256, 0); x.stroke();
+        x.lineWidth = 2;
+        for (let i = 0; i < 12; i++) { const y = 40 + i * 38; x.beginPath(); x.moveTo(256, y + 30); x.quadraticCurveTo(170, y + 10, 30, y - 30); x.moveTo(256, y + 30); x.quadraticCurveTo(342, y + 10, 482, y - 30); x.stroke(); }
+        for (let i = 0; i < 16; i++) blob(x, rnd() * 512, rnd() * 512, 20 + rnd() * 50, "110,80,30", .45);
+      });
+      const m = std(0xffffff, .55, 0, { map, alphaMap: alpha, alphaTest: .5, side: R.DoubleSide });
+      const mesh = new R.Mesh(geo, m);
+      mesh.customDepthMaterial = new R.MeshDepthMaterial({ depthPacking: R.RGBADepthPacking, alphaMap: alpha, alphaTest: .5 });
+      mesh.rotation.x = -Math.PI / 2 + .35;
+      const g = new R.Group(); g.add(mesh); return g;
+    }
+    function appleCore() {
+      const pts = [[0, -.45], [.2, -.43], [.3, -.32], [.14, -.14], [.1, 0], [.13, .14], [.3, .3], [.22, .43], [0, .46]].map(([r, y]) => new R.Vector2(r, y));
+      const geo = new R.LatheGeometry(pts, 48);
+      const [map] = tex(256, 256, x => {
+        const g = x.createLinearGradient(0, 0, 0, 256);
+        g.addColorStop(0, "#8c1f1a"); g.addColorStop(.14, "#a5652c"); g.addColorStop(.3, "#c69a5e"); g.addColorStop(.5, "#d8b67c"); g.addColorStop(.7, "#c69a5e"); g.addColorStop(.86, "#9b5c2a"); g.addColorStop(1, "#8c1f1a");
+        x.fillStyle = g; x.fillRect(0, 0, 256, 256);
+        for (let i = 0; i < 5; i++) { x.fillStyle = "#3a200e"; x.beginPath(); x.ellipse(25 + i * 50, 128, 7, 13, 0, 0, 7); x.fill(); }
+        for (let i = 0; i < 25; i++) blob(x, rnd() * 256, rnd() * 256, 10 + rnd() * 20, "120,70,30", .35);
+      });
+      const g = new R.Group(), m = new R.Mesh(geo, std(0xffffff, .6, 0, { map }));
+      const st = new R.Mesh(new R.CylinderGeometry(.02, .025, .22, 6), std(0x3d2a14, .8)); st.position.y = .55;
+      g.add(m, st); g.rotation.z = Math.PI / 2 - .2;
+      return g;
+    }
+    function orangeHalf() {
+      const [rind] = tex(512, 256, x => {
+        x.fillStyle = "#e07a1c"; x.fillRect(0, 0, 512, 256);
+        for (let i = 0; i < 1400; i++) { x.fillStyle = `rgba(150,60,10,${.15 + rnd() * .2})`; x.fillRect(rnd() * 512, rnd() * 256, 2, 2); }
+        [[120, 90, 45], [330, 150, 60]].forEach(([cx, cy, r]) => { blob(x, cx, cy, r * 1.5, "245,245,235", .85); fuzz(x, cx, cy, r, 80, ["95,140,110", "70,120,100", "140,170,130"]); });
+      });
+      const dome = new R.Mesh(new R.SphereGeometry(.5, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), std(0xffffff, .55, 0, { map: rind }));
+      dome.rotation.x = Math.PI;
+      const [face] = tex(512, 512, x => {
+        x.fillStyle = "#f6e9c8"; x.beginPath(); x.arc(256, 256, 256, 0, 7); x.fill();
+        for (let i = 0; i < 11; i++) {
+          const a0 = i / 11 * 6.283 + .05, a1 = (i + 1) / 11 * 6.283 - .05;
+          x.fillStyle = "#f0a033"; x.beginPath(); x.moveTo(256 + Math.cos((a0 + a1) / 2) * 20, 256 + Math.sin((a0 + a1) / 2) * 20); x.arc(256, 256, 226, a0, a1); x.closePath(); x.fill();
+          for (let k = 0; k < 40; k++) { const a = lerp(a0, a1, rnd()), d = 40 + rnd() * 180; x.fillStyle = `rgba(255,${200 + rnd() * 40},120,.35)`; x.beginPath(); x.ellipse(256 + Math.cos(a) * d, 256 + Math.sin(a) * d, 2, 8, a, 0, 7); x.fill(); }
+        }
+        blob(x, 360, 330, 90, "120,160,120", .8); fuzz(x, 360, 330, 60, 60, ["235,240,228", "90,140,110"]);
+      });
+      const cut = new R.Mesh(new R.CircleGeometry(.5, 48), std(0xffffff, .35, 0, { map: face }));
+      cut.rotation.x = -Math.PI / 2; cut.position.y = .001;
+      const g = new R.Group(); g.add(dome, cut); g.rotation.x = .45;
+      return g;
+    }
+    function carrot() {
+      const pts = [[0, -.75], [.04, -.66], [.09, -.4], [.13, 0], [.16, .45], [.17, .62], [.12, .7], [0, .72]].map(([r, y]) => new R.Vector2(r, y));
+      const geo = new R.LatheGeometry(pts, 32), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setX(i, p.getX(i) + .18 * (y + .75) ** 2 * .4); }
+      geo.computeVertexNormals();
+      const [map] = tex(256, 512, x => {
+        x.fillStyle = "#d4651c"; x.fillRect(0, 0, 256, 512);
+        for (let i = 0; i < 60; i++) { const y = rnd() * 512; x.strokeStyle = `rgba(140,50,10,${.2 + rnd() * .3})`; x.lineWidth = 1 + rnd() * 2; x.beginPath(); x.moveTo(rnd() * 100, y); x.lineTo(150 + rnd() * 106, y + rnd() * 4); x.stroke(); }
+        for (let i = 0; i < 6; i++) blob(x, rnd() * 256, rnd() * 512, 20 + rnd() * 30, "50,25,10", .7);
+      });
+      const g = new R.Group(), m = new R.Mesh(geo, std(0xffffff, .6, 0, { map }));
+      const top = new R.Mesh(new R.CylinderGeometry(.05, .07, .16, 10), std(0x5a6a2a, .8)); top.position.y = .78;
+      g.add(m, top); g.rotation.z = Math.PI / 2;
+      return g;
+    }
+
+    /* ---------- scenes ---------- */
+    const FLOOR = 0;
+    const objs = [];
+    function scene_(obj, c, hold = 0, s = 1, lift = 0, track = null) {
+      centre(obj); obj.position.y += lift;
+      const pv = new R.Group(); pv.add(obj); world.add(pv);
+      const o = { g: pv, c, hold, s, track, spin: objs.length % 2 ? 1 : -1 };
+      objs.push(o); return o;
+    }
+
+    /* 0: rotten bunch on a pile of waste */
+    const binScene = new R.Group();
+    const mainBunch = bunch(banMat); centre(mainBunch); binScene.add(mainBunch);
+    const mbx = mainBunch.position.x, mbz = mainBunch.position.z;
+    const heap = [
+      [tomato(1), -2.7, .5, .4, "tomato · rotten · 0.94", "–$0.80"],
+      [tomato(.85), -1.9, -1.2, 2.1, null],
+      [breadSlice(), 2.7, -.3, 0, "bread · mould · 0.91", "–$1.20", b => { b.rotation.x = -Math.PI / 2; }],
+      [breadSlice(), 3.2, .9, 0, null, null, b => { b.rotation.set(-1.15, .5, .2); }],
+      [lettuce(1), -.7, -1.6, .3, "lettuce · wilted · 0.89", "–$0.60"],
+      [lettuce(0), 1.2, -1.7, -.6, null],
+      [appleCore(), 1.6, 1.4, .8, null],
+      [orangeHalf(), -2.5, 1.7, .4, "orange · mould · 0.87", "–$0.90"],
+      [carrot(), .2, 1.9, .2, null],
+      [banana(rotMat), 3.8, -1.8, .4, null, null, b => { b.scale.setScalar(.75); }]
+    ].map(([o, x, z, ry, lab, cost, f]) => {
+      if (f) f(o);
+      const h = new R.Group(); h.add(o); onFloor(h, x * .72, z * .75, ry); binScene.add(h);
+      return { h, lab, cost, base: h.scale.x, bx: h.position.x, bz: h.position.z, ry: h.rotation.y, ox: 0, oz: 0, vx: 0, vz: 0, spin: 0 };
+    });
+    const binO = scene_(binScene, .5, .5, 1, 0, mainBunch);
+    binO.vf = t => Math.min(clamp((Math.abs(t - 2) - .45) * 4, 0, 1), clamp(1 - (t - 3) * 1.9, 0, 1));
+    const heapBoxes = heap.filter(x => x.lab).map((x, i) => { const b = mkBox("sm" + (i % 2 ? " lo" : "")); setTimeout(() => typeLabel(b, x.lab, x.cost), 500 + i * 350); x.box = b; return b; });
+
+    /* 2: fresh bunch in a crate */
+    const [woodTex] = tex(512, 128, x => { x.fillStyle = "#b8864f"; x.fillRect(0, 0, 512, 128); for (let i = 0; i < 70; i++) { x.strokeStyle = `rgba(110,70,30,${.15 + rnd() * .3})`; x.lineWidth = 1 + rnd() * 2; const y = rnd() * 128; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(170, y + 6 - rnd() * 12, 340, y + 6 - rnd() * 12, 512, y); x.stroke(); } });
+    const wood = std(0xffffff, .78, 0, { map: woodTex });
+    const crateScene = new R.Group();
+    const crate = new R.Group();
+    for (let i = 0; i < 3; i++) for (const z of [-1, 1]) { const s = new R.Mesh(new R.BoxGeometry(4.2, .3, .08), wood); s.position.set(0, .25 + i * .4, z); crate.add(s); }
+    for (let i = 0; i < 3; i++) for (const x of [-2.1, 2.1]) { const s = new R.Mesh(new R.BoxGeometry(.08, .3, 2), wood); s.position.set(x, .25 + i * .4, 0); crate.add(s); }
+    for (let i = 0; i < 6; i++) { const s = new R.Mesh(new R.BoxGeometry(4.2, .06, .3), wood); s.position.set(0, .05, -.85 + i * .34); crate.add(s); }
+    for (const x of [-2.07, 2.07]) for (const z of [-.97, .97]) { const p = new R.Mesh(new R.BoxGeometry(.16, 1.2, .16), wood); p.position.set(x, .55, z); crate.add(p); }
+    crateScene.add(crate);
+    const freshBunch = bunch(banMat); centre(freshBunch); freshBunch.scale.setScalar(.95); freshBunch.position.y += .12; crateScene.add(freshBunch);
+    scene_(crateScene, 4, 0, .95);
+
+    /* 3: blender */
+    const smoo = phys({ color: 0xd9a63a, roughness: .55, sheen: .5, sheenColor: new R.Color(0xfff2c0) });
+    const blender = new R.Group();
+    const jarPts = [[.62, 0], [.66, .1], [.8, 1.2], [.9, 2.2], [.92, 2.3]].map(([r, y]) => new R.Vector2(r, y));
+    const jar = new R.Mesh(new R.LatheGeometry(jarPts, 64), glass); jar.position.y = .95;
+    const fillM = new R.Mesh(new R.LatheGeometry([[0, 0], [.6, 0], [.64, .1], [.76, 1.1], [.78, 1.3], [0, 1.3]].map(([r, y]) => new R.Vector2(r, y)), 64), smoo); fillM.position.y = .97;
+    const lid = new R.Mesh(new R.CylinderGeometry(.97, .95, .2, 64), std(0x15171d, .35)); lid.position.y = 3.3;
+    const cap = new R.Mesh(new R.CylinderGeometry(.28, .3, .16, 32), plastic); cap.position.y = 3.46;
+    const base = new R.Mesh(new R.CylinderGeometry(.8, 1, .95, 64), std(0x23262e, .32, .55)); base.position.y = .475;
+    const trim = new R.Mesh(new R.TorusGeometry(.8, .03, 12, 64), std(0xd0d4dc, .2, 1)); trim.rotation.x = Math.PI / 2; trim.position.y = .95;
+    const dial = new R.Mesh(new R.CylinderGeometry(.17, .17, .12, 32), std(0xd0d4dc, .25, 1)); dial.rotation.x = Math.PI / 2; dial.position.set(0, .5, .95);
+    const led = new R.Mesh(new R.SphereGeometry(.035, 12, 8), new R.MeshBasicMaterial({ color: 0x7d86ff })); led.position.set(.32, .62, .93);
+    const handle = new R.Mesh(new R.TorusGeometry(.62, .09, 16, 40, Math.PI), plastic); handle.rotation.z = -Math.PI / 2; handle.position.set(.9, 2.05, 0);
+    const slices = new R.Group();
+    for (let i = 0; i < 10; i++) { const s = new R.Mesh(new R.CylinderGeometry(.19, .19, .07, 24), std(0xfbeec0, .5)); const a = i * 2.4; s.position.set(Math.cos(a) * .4, 1.2 + i * .1, Math.sin(a) * .4); s.rotation.set(rnd() * 3, 0, rnd() * 3); slices.add(s); }
+    blender.add(base, trim, dial, led, fillM, slices, jar, lid, cap, handle);
+    scene_(blender, 5, 0, .82);
+
+    /* 4: smoothie cup */
+    function cup() {
+      const g = new R.Group();
+      const prof = [[.5, 0], [.52, .03], [.72, 2.1], [.76, 2.12]].map(([r, y]) => new R.Vector2(r, y));
+      const body = new R.Mesh(new R.LatheGeometry(prof, 64), plastic);
+      const drink = new R.Mesh(new R.LatheGeometry([[0, .02], [.49, .02], [.69, 2.0], [0, 2.0]].map(([r, y]) => new R.Vector2(r, y)), 64), smoo);
+      const [lt] = tex(1024, 160, x => { x.fillStyle = "#14161d"; x.fillRect(0, 0, 1024, 160); x.fillStyle = "#fff"; x.font = "500 64px Inter Tight, Arial, sans-serif"; x.textAlign = "center"; x.fillText("BANANA  ·  ZERO‑WASTE  ·  BANANA", 512, 104); x.fillStyle = "#3340ff"; x.fillRect(0, 140, 1024, 20); });
+      const band = new R.Mesh(new R.CylinderGeometry(.665, .6, .55, 64, 1, true), std(0xffffff, .5, 0, { map: lt })); band.position.y = .95;
+      const dome = new R.Mesh(new R.SphereGeometry(.78, 48, 24, 0, Math.PI * 2, 0, Math.PI / 2), plastic); dome.scale.y = .5; dome.position.y = 2.12;
+      const rimM = new R.Mesh(new R.TorusGeometry(.77, .035, 12, 64), plastic); rimM.rotation.x = Math.PI / 2; rimM.position.y = 2.12;
+      const straw = new R.Mesh(new R.CylinderGeometry(.075, .075, 2.6, 20), phys({ color: 0x3340ff, roughness: .25, clearcoat: 1 })); straw.position.set(.15, 2.3, 0); straw.rotation.z = -.18;
+      g.add(drink, band, body, dome, rimM, straw);
+      return g;
+    }
+    scene_(cup(), 6, 0, .9);
+
+    /* 5: café table, two smoothies, table number */
+    const tableScene = new R.Group();
+    const [oak] = tex(1024, 1024, x => { x.fillStyle = "#a77a4c"; x.fillRect(0, 0, 1024, 1024); for (let i = 0; i < 160; i++) { const y = rnd() * 1024; x.strokeStyle = `rgba(90,55,25,${.1 + rnd() * .25})`; x.lineWidth = 1 + rnd() * 3; x.beginPath(); x.moveTo(0, y); x.bezierCurveTo(340, y + 20 - rnd() * 40, 680, y + 20 - rnd() * 40, 1024, y); x.stroke(); } });
+    const top = new R.Mesh(new R.CylinderGeometry(2.6, 2.6, .12, 96), std(0xffffff, .45, 0, { map: oak })); top.position.y = .06; tableScene.add(top);
+    const c1 = cup(); c1.scale.setScalar(.85); c1.position.set(-.8, .12, .3); tableScene.add(c1);
+    const c2 = cup(); c2.scale.setScalar(.85); c2.position.set(.75, .12, -.4); c2.rotation.y = 1.2; tableScene.add(c2);
+    const [num] = tex(256, 256, x => { x.fillStyle = "#f4f2ee"; x.fillRect(0, 0, 256, 256); x.fillStyle = "#14161d"; x.font = "500 150px Inter Tight, Arial"; x.textAlign = "center"; x.fillText("07", 128, 182); });
+    const stand = new R.Mesh(new R.BoxGeometry(.7, .7, .04), [std(0xf4f2ee, .5), std(0xf4f2ee, .5), std(0xf4f2ee, .5), std(0xf4f2ee, .5), std(0xffffff, .5, 0, { map: num }), std(0xf4f2ee, .5)]);
+    stand.position.set(1.7, .5, .9); stand.rotation.set(-.15, -.5, 0); tableScene.add(stand);
+    const napkin = new R.Mesh(new R.BoxGeometry(.9, .02, .9), std(0xf0ede6, .95)); napkin.position.set(.1, .13, 1.4); napkin.rotation.y = .3; tableScene.add(napkin);
+    scene_(tableScene, 7, 0, .75);
+
+    /* 6: POS till */
+    const pos = new R.Group();
+    const rounded = (w, h, r, d) => { const s = new R.Shape(); s.moveTo(-w / 2 + r, -h / 2); s.lineTo(w / 2 - r, -h / 2); s.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); s.lineTo(w / 2, h / 2 - r); s.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); s.lineTo(-w / 2 + r, h / 2); s.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); s.lineTo(-w / 2, -h / 2 + r); s.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return new R.ExtrudeGeometry(s, { depth: d, bevelEnabled: true, bevelThickness: .02, bevelSize: .02, bevelSegments: 3 }); };
+    const tablet = new R.Mesh(rounded(2.4, 1.6, .12, .08), std(0x1a1c22, .3, .4));
+    const [scr] = tex(1024, 680, x => {
+      x.fillStyle = "#f6f7fb"; x.fillRect(0, 0, 1024, 680);
+      x.fillStyle = "#14161d"; x.font = "500 44px Inter Tight, Arial"; x.fillText("Order #2041 · table 7", 50, 80);
+      x.font = "400 36px Inter Tight, Arial"; x.fillStyle = "#555a6b";
+      x.fillText("Banana smoothie", 50, 170); x.fillText("× 2", 620, 170); x.fillText("$11.00", 800, 170);
+      x.fillRect(50, 210, 924, 2);
+      x.fillStyle = "#14161d"; x.font = "500 42px Inter Tight, Arial"; x.fillText("Total", 50, 290); x.fillText("$11.00", 790, 290);
+      x.fillStyle = "#1fae63"; x.beginPath(); x.roundRect ? x.roundRect(50, 380, 924, 200, 30) : x.rect(50, 380, 924, 200); x.fill();
+      x.fillStyle = "#fff"; x.font = "500 84px Inter Tight, Arial"; x.textAlign = "center"; x.fillText("Paid  +$11.00 ✓", 512, 510);
+    });
+    scr.anisotropy = 8;
+    const screen = new R.Mesh(new R.PlaneGeometry(2.24, 1.46), new R.MeshBasicMaterial({ map: scr, toneMapped: false }));
+    screen.position.z = .111;
+    const tabG = new R.Group(); tabG.add(tablet, screen); tabG.position.set(-.4, 1.75, 0); tabG.rotation.x = -.28;
+    const arm = new R.Mesh(new R.CylinderGeometry(.08, .1, 1.1, 24), std(0xd0d4dc, .25, 1)); arm.position.set(-.4, .75, -.15); arm.rotation.x = .15;
+    const foot = new R.Mesh(new R.CylinderGeometry(.6, .65, .08, 48), std(0xd0d4dc, .25, 1)); foot.position.set(-.4, .04, -.1);
+    const printer = new R.Mesh(rounded(.9, .7, .12, .9), std(0xeceef2, .4)); printer.rotation.x = -Math.PI / 2; printer.position.set(1.55, .36, .45);
+    const [rc] = tex(256, 512, x => { x.fillStyle = "#fbfbf8"; x.fillRect(0, 0, 256, 512); x.fillStyle = "#222"; x.font = "500 26px IBM Plex Mono, monospace"; ["SAMPLE BISTRO", "", "SMOOTHIE  x2", "    $11.00", "", "PAID  $11.00", "", "THANK YOU"].forEach((l, i) => x.fillText(l, 22, 60 + i * 42)); });
+    const paper = new R.Mesh(new R.PlaneGeometry(.6, 1.1, 1, 20), std(0xffffff, .9, 0, { map: rc, side: R.DoubleSide }));
+    { const p = paper.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, .25 * (y + .55) ** 2); } paper.geometry.computeVertexNormals(); }
+    paper.position.set(1.55, 1.25, .2); paper.rotation.x = -.2;
+    const reader = new R.Mesh(rounded(.6, .95, .1, .12), std(0x1a1c22, .35)); reader.rotation.x = -Math.PI / 2 + .25; reader.position.set(-2, .12, .7);
+    const [note] = tex(512, 256, x => { x.fillStyle = "#8db38a"; x.fillRect(0, 0, 512, 256); x.strokeStyle = "#4f7a50"; x.lineWidth = 8; x.strokeRect(14, 14, 484, 228); x.beginPath(); x.arc(256, 128, 60, 0, 7); x.stroke(); x.fillStyle = "#2f5434"; x.font = "600 64px Inter Tight"; x.fillText("10", 40, 90); });
+    const bill = new R.Mesh(new R.BoxGeometry(1.2, .01, .6), [0, 0, std(0xffffff, .8, 0, { map: note }), 0, 0, 0].map(m => m || std(0x8db38a, .8)));
+    bill.position.set(.9, .02, 1.6); bill.rotation.y = .35;
+    tabG.scale.setScalar(1.25); tabG.position.set(0, 2, 0); arm.position.set(0, .8, -.15); foot.position.set(0, .04, -.1); bill.position.set(.6, .02, 1.5);
+    pos.add(tabG, arm, foot, bill);
+    const coinM = std(0xd9b050, .22, 1);
+    for (let i = 0; i < 4; i++) { const c = new R.Mesh(new R.CylinderGeometry(.2, .2, .05, 40), coinM); c.position.set(-.9 + i * .04, .025 + i * .05, 1.4 - i * .02); pos.add(c); }
+    scene_(pos, 8, 0, .9);
+
+    /* 1: a real kitchen bin, a small tablet clipped to its back rim, a USB webcam on the tablet */
+    const rrShape = (w, h, r) => { const p = new R.Shape(); p.moveTo(-w / 2 + r, -h / 2); p.lineTo(w / 2 - r, -h / 2); p.quadraticCurveTo(w / 2, -h / 2, w / 2, -h / 2 + r); p.lineTo(w / 2, h / 2 - r); p.quadraticCurveTo(w / 2, h / 2, w / 2 - r, h / 2); p.lineTo(-w / 2 + r, h / 2); p.quadraticCurveTo(-w / 2, h / 2, -w / 2, h / 2 - r); p.lineTo(-w / 2, -h / 2 + r); p.quadraticCurveTo(-w / 2, -h / 2, -w / 2 + r, -h / 2); return p; };
+    const ringShape = (w, h, r, t) => { const o = new R.Shape(rrShape(w, h, r).getSpacedPoints(220)); const i = rrShape(w - t * 2, h - t * 2, Math.max(.05, r - t)); o.holes.push(new R.Path(i.getSpacedPoints(220).reverse())); return o; };
+    const binG = new R.Group(); binG.position.set(.35, 0, .12); binScene.add(binG);
+    /* tall brushed-steel kitchen bin; the food heaps up to the rim, a black bag folds over it */
+    const BW = 6.5, BD = 3.9, BH = .5, BINH = 3.4;
+    const [brushR] = tex(512, 512, x => { x.fillStyle = "#5c5c5c"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 1400; i++) { const v = 78 + rnd() * 30 | 0; x.fillStyle = `rgba(${v},${v},${v},.35)`; x.fillRect(rnd() * 512, 0, 1 + rnd() * 1.5, 512); } }, false);
+    const [brushC] = tex(512, 512, x => { x.fillStyle = "#dfe2e6"; x.fillRect(0, 0, 512, 512); for (let i = 0; i < 900; i++) { const v = 205 + rnd() * 35 | 0; x.fillStyle = `rgba(${v},${v + 2},${v + 4},.14)`; x.fillRect(rnd() * 512, 0, 1 + rnd() * 2, 512); } });
+    brushR.repeat.set(3, 1); brushC.repeat.set(3, 1);
+    const binMat = std(0xffffff, 1, .88, { map: brushC, roughnessMap: brushR, envMapIntensity: 2.2 });
+    const body = new R.Mesh(new R.ExtrudeGeometry(rrShape(BW, BD, .4), { depth: BINH - .08, bevelEnabled: true, bevelThickness: .04, bevelSize: .04, bevelSegments: 3, curveSegments: 12 }), binMat);
+    body.rotation.x = -Math.PI / 2; body.position.y = -BINH; binG.add(body);
+    { const uv = body.geometry.attributes.uv, p = body.geometry.attributes.position; for (let i = 0; i < uv.count; i++) uv.setXY(i, (p.getX(i) + p.getY(i)) / BW, p.getZ(i) / (BINH + BH)); }
+    const panel = new R.Mesh(new R.BoxGeometry(BW - .7, BINH - .9, .03), std(0xffffff, 1, .88, { map: brushC, roughnessMap: brushR, color: 0xeef0f3, envMapIntensity: 2.4 }));
+    panel.position.set(0, -BINH / 2 - .2, BD / 2 + .045); binG.add(panel);
+    const kick = new R.Mesh(new R.BoxGeometry(BW + .14, .28, BD + .14), std(0x2a2d33, .6, .6)); kick.position.y = -BINH + .14; binG.add(kick);
+    /* black bag: wrinkled inner surface under the food and a crinkled cuff over the rim */
+    const rimMat = phys({ color: 0x08090b, roughness: .38, clearcoat: .35, clearcoatRoughness: .45, side: R.DoubleSide, envMapIntensity: .6 });
+    const crinkle = (g, amp) => { const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(y / BD, x / BW); const n = .6 * Math.sin(a * 46 + Math.sin(a * 7) * 2) + .4 * Math.sin(a * 113 + z * 4) * Math.min(1, z * 2); const r = Math.hypot(x, y) || 1; p.setXYZ(i, x + x / r * n * amp, y + y / r * n * amp, z); } g.computeVertexNormals(); return g; };
+    const cuff = new R.Mesh(crinkle(new R.ExtrudeGeometry(ringShape(BW + .2, BD + .2, .5, .22), { depth: .75, steps: 6, bevelEnabled: false, curveSegments: 60 }), .05), rimMat);
+    cuff.rotation.x = -Math.PI / 2; cuff.position.y = BH - .75 + .08; binG.add(cuff);
+    const lip = new R.Mesh(crinkle(new R.ExtrudeGeometry(ringShape(BW + .04, BD + .04, .44, .18), { depth: .1, steps: 2, bevelEnabled: true, bevelThickness: .05, bevelSize: .05, bevelSegments: 3, curveSegments: 60 }), .035), rimMat);
+    lip.rotation.x = -Math.PI / 2; lip.position.y = BH; binG.add(lip);
+    const inG = new R.PlaneGeometry(BW - .3, BD - .3, 60, 36), ip = inG.attributes.position;
+    for (let i = 0; i < ip.count; i++) { const x = ip.getX(i), y = ip.getY(i); ip.setZ(i, .07 * Math.sin(x * 3.1 + y * 1.7) * Math.cos(y * 4.3 - x) + .03 * Math.sin(x * 11 + y * 9) - .1 * Math.exp(-(x * x + y * y) / 6)); }
+    inG.computeVertexNormals();
+    const floorB = new R.Mesh(inG, rimMat); floorB.rotation.x = -Math.PI / 2; floorB.position.y = .02; floorB.receiveShadow = true; binG.add(floorB);
+    const [lblT] = tex(512, 128, x => { x.fillStyle = "#e9ebf0"; x.fillRect(0, 0, 512, 128); x.fillStyle = "#3340ff"; x.fillRect(0, 0, 18, 128); x.fillStyle = "#14161d"; x.font = "600 54px Inter Tight, Arial"; x.fillText("FOOD WASTE", 46, 66); x.font = "400 30px IBM Plex Mono, monospace"; x.fillText("BIN 02 · KITCHEN", 46, 108); });
+    const lbl = new R.Mesh(new R.PlaneGeometry(1.5, .375), std(0xffffff, .6, 0, { map: lblT })); lbl.position.set(-1.9, -.75, BD / 2 + .07); binG.add(lbl);
+
+    /* poster scene: bin bags full of food around the bin */
+    const bagsG = new R.Group(); binScene.add(bagsG);
+    const bagProf = new R.SplineCurve([[0, 0], [.8, .03], [1.05, .3], [1.12, .9], [1.06, 1.6], [.9, 2.1], [.55, 2.45], [.2, 2.6], [.06, 2.64]].map(([r, y]) => new R.Vector2(r, y))).getPoints(40);
+    function trashBag(clear, sd) {
+      const g = new R.Group();
+      const geo = new R.LatheGeometry(bagProf, 72), p = geo.attributes.position;
+      for (let i = 0; i < p.count; i++) {
+        const x = p.getX(i), y = p.getY(i), z = p.getZ(i), a = Math.atan2(z, x) + sd;
+        const n = .5 * Math.sin(a * 4 + y * 3.1 + sd) + .35 * Math.sin(a * 7 - y * 5.3 + sd * 1.7) * Math.sin(y * 2.3 + a) + .22 * Math.sin(a * 13 + y * 9.7 + sd * 2.3) * Math.cos(a * 3 - y * 6.1) + .1 * Math.sin(a * 21 - y * 15 + sd);
+        const k = 1 + n * (clear ? .04 : .075) * Math.min(1, y * 2);
+        p.setXYZ(i, x * k * (1 + .08 * Math.sin(sd)), y * (1 + n * .015), z * k);
+      }
+      geo.computeVertexNormals();
+      const mat = clear ? phys({ color: 0xffffff, transmission: .92, roughness: .16, thickness: .25, ior: 1.35, transparent: true, clearcoat: 1 })
+                        : phys({ color: 0x050506, roughness: .42, clearcoat: .7, clearcoatRoughness: .28, envMapIntensity: .32 });
+      mat._sc = 1;
+      g.add(new R.Mesh(geo, mat));
+      const knotG = new R.IcosahedronGeometry(.2, 2), kp = knotG.attributes.position;
+      for (let i = 0; i < kp.count; i++) { const f = 1 + .25 * Math.sin(kp.getX(i) * 31 + kp.getY(i) * 17 + sd); kp.setXYZ(i, kp.getX(i) * f, kp.getY(i) * f, kp.getZ(i) * f); }
+      knotG.computeVertexNormals();
+      const knot = new R.Mesh(knotG, mat); knot.position.y = 2.66; g.add(knot);
+      [-1, 1].forEach(d => { const ear = new R.Mesh(new R.ConeGeometry(.12, .42, 10), mat); ear.position.set(d * .16, 2.84, 0); ear.rotation.z = -d * .7; ear.scale.z = .35; g.add(ear); });
+      if (clear) {
+        const cols = [0x5f9e3a, 0x86b94a, 0x3f7a2a, 0xe8892a, 0xd9452b, 0xf2c94c, 0x7a3e8c, 0xb9d36c];
+        for (let i = 0; i < 80; i++) {
+          const y = .12 + rnd() * 2.0, rr = Math.sqrt(rnd()) * (.95 - Math.max(0, y - 1.6) * .9);
+          const a = rnd() * 6.28, sz = .08 + rnd() * .18;
+          const m = new R.Mesh(rnd() > .5 ? new R.BoxGeometry(sz, sz * .35, sz * 1.6) : new R.CylinderGeometry(sz * .5, sz * .5, sz * .4, 8), std(cols[i % cols.length], .55));
+          m.material._sc = 1; m.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr); m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); g.add(m);
+        }
+      }
+      return g;
+    }
+    let hs = 5; const hr = () => (hs = hs * 16807 % 2147483647) / 2147483647;
+    const BX = .35, BZ = .12, bags = [];
+    const spots = [[true, -4.6, 2.4], [true, 5.9, -3.4], [true, -7.4, -4.8]];
+    for (let i = 0; i < 70; i++) { const back = hr() < .6; spots.push([false, (hr() * 2 - 1) * 9.6, back ? -1.2 - hr() * 6.6 : -1.2 + hr() * 7.2]); }
+    spots.forEach(([c, x, z], i) => {
+      if (!c && Math.abs(x - BX) < BW / 2 + 1.1 && Math.abs(z - BZ) < BD / 2 + 1.1) return;
+      if (!c && z > BZ + BD / 2 && Math.abs(x - BX) < BW / 2 - .4 && hr() < .65) return;
+      const sc = .82 + hr() * .42;
+      let y = -BINH;
+      for (const o of bags) {
+        const d = Math.hypot(o.position.x - x, o.position.z - z);
+        if (d < 2.3 * (sc + o.userData.s) / 2) y = Math.max(y, o.position.y + 2.4 * o.userData.s);
+      }
+      const cap = z < -1.6 ? -BINH + 5 : z < 1 ? -BINH + 2.6 : -BINH;
+      if (y > cap + .01) return;
+      const b = trashBag(c, i * 1.37 + .3); b.userData.s = sc; b.position.set(x, y, z);
+      const tilt = y > -BINH ? .7 : .25;
+      b.rotation.set((hr() - .5) * tilt, hr() * 6.28, (hr() - .5) * tilt);
+      bagsG.add(b); bags.push(b);
+    });
+    /* flies over the heap */
+    const flies = new R.Group(); binScene.add(flies);
+    const flyBody = new R.SphereGeometry(.17, 8, 6), flyWing = new R.PlaneGeometry(.55, .24);
+    const flyM = std(0x0a0a0c, .35), wingM = new R.MeshBasicMaterial({ color: 0xdfe6ff, transparent: true, opacity: .4, side: R.DoubleSide, depthWrite: false });
+    flyM._sc = 1; wingM._sc = 1;
+    for (let i = 0; i < 38; i++) {
+      const f = new R.Group(), body = new R.Mesh(flyBody, flyM), wing = new R.Mesh(flyWing, wingM);
+      body.scale.set(1, .8, 1.5); wing.position.y = .07; wing.rotation.x = -Math.PI / 2;
+      body.userData.nofit = wing.userData.nofit = true;
+      f.add(body, wing);
+      f.userData = { cx: (hr() * 2 - 1) * 7, cy: .6 + hr() * 4.2, cz: -5 + hr() * 8, r: .5 + hr() * 1.5, sp: (.9 + hr() * 1.8) * (hr() < .5 ? -1 : 1), ph: hr() * 6.28 };
+      flies.add(f);
+    }
+    const doom = new R.DirectionalLight(0xff5a3c, 0); doom.position.set(-3, 4, -12); scene.add(doom);
+
+    /* ---- fact visuals: 0 bags · 1 empty plates · 2 tonne crates · 3 bags + gas · 4 emitter ranking · 5 money ---- */
+    const FV = [1, 0, 0, 0, 0, 0]; let fvT = 0;
+    const FLOOR0 = -BINH;
+    const grid = (step, fn) => { let n = 0; for (let z = -7.2; z <= 5.8; z += step) for (let x = -9.4; x <= 9.4; x += step) { if (Math.abs(x - BX) < BW / 2 + 1.2 && Math.abs(z - BZ) < BD / 2 + 1.2) continue; fn(x + (hr() - .5) * .5, z + (hr() - .5) * .5, n++); } };
+    const mk = m => (m._sc = 1, m);
+
+    /* pixel circle on the floor around the waste */
+    const ringG = new R.Group(); binScene.add(ringG); ringG.position.set(BX, FLOOR0 + .04, BZ);
+    const cellGeo = new R.PlaneGeometry(.44, .44); cellGeo.rotateX(-Math.PI / 2);
+    const RG = .56, rDummy = new R.Object3D(), cBlue = new R.Color(0x8f97ff), cWhite = new R.Color(0xffffff);
+    const ringStill = matchMedia("(prefers-reduced-motion:reduce)").matches;
+    const mkRing = cap => {
+      const m = new R.InstancedMesh(cellGeo, mk(new R.MeshBasicMaterial({ transparent: true, opacity: 0, depthWrite: false, toneMapped: false })), cap);
+      m.userData.nofit = true; m.count = 0; m.frustumCulled = false; m.renderOrder = 2; ringG.add(m); return m;
+    };
+    function fillRing(m, r, dash) {
+      let n = 0; const L = Math.ceil((r + 1) / RG), cap = m.instanceMatrix.count;
+      for (let i = -L; i < L && n < cap; i++) for (let j = -L; j < L && n < cap; j++) {
+        const x = (i + .5) * RG, z = (j + .5) * RG, d = Math.hypot(x, z);
+        if (Math.abs(d - r) >= RG * .52) continue;
+        if (dash != null) { const k = Math.floor((Math.atan2(z, x) + dash) * r / 1.3); if (((k % 2) + 2) % 2) continue; }
+        rDummy.position.set(x, 0, z); rDummy.updateMatrix(); m.setMatrixAt(n, rDummy.matrix); m.setColorAt(n, (i + j) & 1 ? cBlue : cWhite); n++;
+      }
+      m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true;
+    }
+    const ringS = mkRing(900), ringS2 = mkRing(1000);
+    /* pixel water ripple: a floor of cells that light up and pop as crests pass */
+    const rpCells = [], RPR = 14.5;
+    for (let i = -26; i < 26; i++) for (let j = -26; j < 26; j++) { const x = (i + .5) * RG, z = (j + .5) * RG, d = Math.hypot(x, z); if (d < RPR && d > 1.2) rpCells.push({ x, z, d, n: Math.sin(i * 12.9898 + j * 78.233) * 43758.5453 % 1 }); }
+    const rpGeo = new R.BoxGeometry(.46, .14, .46); rpGeo.translate(0, .07, 0);
+    const rpM = mk(new R.MeshBasicMaterial({ transparent: true, depthWrite: false, toneMapped: false, blending: R.AdditiveBlending }));
+    const rpI = new R.InstancedMesh(rpGeo, rpM, rpCells.length); rpI.userData.nofit = true; rpI.frustumCulled = false; rpI.renderOrder = 3; ringG.add(rpI);
+    const rpC = new R.Color(), rpLo = new R.Color(0x5a62ff), rpHi = new R.Color(0xffffff), rpDum = new R.Object3D();
+    const crest = (d, r, w) => { let v = 0; for (let k = 0; k < 3; k++) { const q = (d - (r - k * 1.25)) / w; v += [1, .55, .28][k] * Math.exp(-q * q); } return v; };
+    function rippleDraw(now, bsv) {
+      const waves = [];
+      if (!ringStill) {
+        const per = 1600, ph = (now % per) / per;
+        for (let k = 0; k < 3; k++) { const a = ((ph - .44 + k) % 3 + 3) % 3; const age = a * per / 1000; if (age < 3.2) waves.push({ r: 1.2 + age * 4.6, amp: Math.pow(Math.max(0, 1 - age / 3.2), 1.3) * .9, w: .55 }); }
+        const kb = (now - (window.zwkBurst || -9e9)) / 1000; if (kb >= 0 && kb < 2.4) waves.push({ r: 1 + kb * 8, amp: 1.7 * Math.pow(1 - kb / 2.4, 1.1), w: .8 });
+      }
+      let n = 0;
+      for (const c of rpCells) {
+        let v = 0; for (const w of waves) v += w.amp * crest(c.d, w.r, w.w);
+        v = v * (1 - c.d / RPR * .55) * bsv; if (v < .06) continue;
+        const h = Math.min(v, 1.6);
+        rpDum.position.set(c.x, h * .55 * (.7 + .3 * c.n), c.z); rpDum.scale.set(.55 + .45 * Math.min(1, h), .4 + h * 2.4, .55 + .45 * Math.min(1, h)); rpDum.rotation.set(0, 0, 0); rpDum.updateMatrix();
+        rpI.setMatrixAt(n, rpDum.matrix); rpC.copy(rpLo).lerp(rpHi, clamp(h - .35, 0, 1)).multiplyScalar(Math.min(1, h * 1.15)); rpI.setColorAt(n, rpC); n++;
+      }
+      rpI.count = n; rpI.instanceMatrix.needsUpdate = true; if (rpI.instanceColor) rpI.instanceColor.needsUpdate = true;
+    }
+    const ringGlow = new R.Mesh(new R.RingGeometry(10.4, 11.6, 96).rotateX(-Math.PI / 2), mk(new R.MeshBasicMaterial({ color: 0x6f7bff, transparent: true, opacity: 0, depthWrite: false, toneMapped: false, blending: R.AdditiveBlending })));
+    ringGlow.position.y = -.01; ringG.add(ringGlow);
+
+    /* 1 · hunger: a hall of empty plates */
+    /* hungry people: a crowd of toy-like figures, each holding out an empty plate */
+    const platesG = new R.Group(); binScene.add(platesG); const plates = [], fam = [];
+    {
+      const m4 = new R.Matrix4(), q0 = new R.Quaternion(), Y = V(0, 1, 0);
+      const SPH = new R.SphereGeometry(1, 18, 14), CYL = new R.CylinderGeometry(1, 1, 1, 14), CAP = new R.CapsuleGeometry(1, 1, 6, 14);
+      const P = (geo, x, y, z, sx, sy, sz, q) => { const g = geo.clone(); m4.compose(V(x, y, z), q || q0, V(sx, sy, sz)); g.applyMatrix4(m4); return g.index ? g.toNonIndexed() : g; };
+      const merge = list => { let n = 0; list.forEach(g => n += g.attributes.position.count); const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3); let o = 0; list.forEach(g => { pos.set(g.attributes.position.array, o * 3); nor.set(g.attributes.normal.array, o * 3); o += g.attributes.position.count; }); const r = new R.BufferGeometry(); r.setAttribute("position", new R.BufferAttribute(pos, 3)); r.setAttribute("normal", new R.BufferAttribute(nor, 3)); return r; };
+      const seg = (geo, p0, p1, r) => { const d = p1.clone().sub(p0), L = d.length(); return P(geo, (p0.x + p1.x) / 2, (p0.y + p1.y) / 2, (p0.z + p1.z) / 2, r, L, r, new R.Quaternion().setFromUnitVectors(Y, d.normalize())); };
+      const template = (kid, hair) => {
+        const L = kid ? 1.0 : 1.55, yS = .3 + L, hs = kid ? 1.1 : 1, armL = kid ? .9 : 1.12;
+        const parts = { skin: [], shirt: [], shorts: [], white: [], sole: [], hair: [], black: [], plate: [] };
+        [-1, 1].forEach(sd => {
+          parts.skin.push(P(CYL, sd * .2, .3 + (L + .1) / 2, 0, .12, L + .1, .12));
+          parts.white.push(P(CYL, sd * .2, .46, 0, .145, .26, .145));
+          parts.white.push(P(CAP, sd * .21, .2, .1, .2, .3, .19, new R.Quaternion().setFromAxisAngle(V(1, 0, 0), Math.PI / 2)));
+          parts.sole.push(P(CYL, sd * .21, .05, .1, .22, .08, .36));
+          const sh = V(sd * .5, yS + 1.22, 0), hand = sh.clone().add(V(-sd * .12, -Math.cos(1.05) * armL, Math.sin(1.05) * armL));
+          parts.shirt.push(P(SPH, sh.x * 1.02, sh.y - .04, 0, .22, .2, .22));
+          parts.skin.push(seg(CYL, sh.clone().add(V(0, -.12, 0)), hand, .085));
+          parts.skin.push(P(SPH, hand.x, hand.y, hand.z, .13, .13, .13));
+          parts.black.push(P(SPH, sd * .27 * hs, yS + 2.28 * 1, .66 * hs + .02, .085 * hs, .11 * hs, .05));
+          parts.white.push(P(SPH, sd * .27 * hs + .03, yS + 2.33, .7 * hs + .03, .03, .03, .02));
+          parts.hair.push(P(CAP, sd * .27 * hs, yS + 2.5, .64 * hs, .028, .1, .028, new R.Quaternion().setFromAxisAngle(V(0, 0, 1), Math.PI / 2 + sd * .12)));
+          parts.skin.push(P(SPH, sd * .8 * hs, yS + 2.2, 0, .17, .19, .13));
+        });
+        parts.shorts.push(P(CAP, 0, yS + .12, 0, .4, .22, .3));
+        parts.shirt.push(P(CAP, 0, yS + .78, 0, .46, .62, .33));
+        parts.skin.push(P(CYL, 0, yS + 1.5, 0, .12, .3, .12));
+        parts.skin.push(P(SPH, 0, yS + 2.25, 0, .82 * hs, .76 * hs, .74 * hs));
+        const hy = yS + 2.25;
+        if (hair === 0) { for (let i = 0; i < 9; i++) { const an = i / 9 * 6.283; parts.hair.push(P(SPH, Math.cos(an) * .55 * hs, hy + .5 * hs + Math.sin(i * 2.1) * .05, Math.sin(an) * .5 * hs - .08, .3 * hs, .27 * hs, .3 * hs)); } [[0, .78, -.05], [-.25, .7, .2], [.25, .72, .15], [0, .62, -.4]].forEach(([x, y, z]) => parts.hair.push(P(SPH, x * hs, hy + y * hs, z * hs, .32 * hs, .28 * hs, .32 * hs))); }
+        else if (hair === 1) { parts.hair.push(P(new R.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, 1.45), 0, hy + .05, -.06, .86 * hs, .82 * hs, .8 * hs)); }
+        else { parts.hair.push(P(new R.SphereGeometry(1, 18, 10, 0, Math.PI * 2, 0, 1.6), 0, hy + .02, -.08, .87 * hs, .84 * hs, .82 * hs)); parts.hair.push(P(SPH, 0, hy + .75 * hs, -.45 * hs, .33, .3, .33)); }
+        const hand = V(0, yS + 1.22 - Math.cos(1.05) * armL, Math.sin(1.05) * armL);
+        parts.plate.push(P(new R.CylinderGeometry(1, .72, 1, 28), 0, hand.y + .1, hand.z + .05, .62, .07, .62));
+        const out = {}; for (const k in parts) out[k] = merge(parts[k]); return out;
+      };
+      const T = [template(false, 0), template(false, 1), template(false, 2), template(true, 0), template(true, 1)];
+      const clay = (c, r = .78) => { const m = mk(std(c, r)); if (c !== 0xeceef4) m.color.multiplyScalar(.68); return m; };
+      const skins = [0xc98d68, 0x8a5a3c, 0xe0ab84, 0x6a4430, 0xb07850, 0xf0c29a].map(c => clay(c, .7));
+      const shirts = [0xc9783a, 0x5a6a9a, 0x7a7fc0, 0x8a9a5a, 0xb0503c, 0x4a7a7a, 0xa88a4a, 0x8a5a8a].map(c => clay(c));
+      const shorts = [0x3a4260, 0x2e3340, 0x4a4a52, 0x5a4a3a].map(c => clay(c));
+      const hairs = [0x2a1a12, 0x14100c, 0x4a2a18].map(c => clay(c, .85));
+      const soles = [0xd0443a, 0x4a5ad0, 0x8f97ff].map(c => clay(c, .6));
+      const whiteM = clay(0xeceef4, .55), blackM = clay(0x0c0c10, .3), plateM = mk(phys({ color: 0xf6f4f0, roughness: .22, clearcoat: 1 }));
+      let n = 0;
+      grid(2.4, (x, z) => {
+        const kid = hr() < .3, tp = T[kid ? 3 + (hr() < .5 ? 0 : 1) : (hr() * 3) | 0], p = new R.Group();
+        const mats = { skin: skins[(hr() * skins.length) | 0], shirt: shirts[n % shirts.length], shorts: shorts[(hr() * shorts.length) | 0], white: whiteM, sole: soles[(hr() * soles.length) | 0], hair: hairs[(hr() * hairs.length) | 0], black: blackM, plate: plateM };
+        for (const k in tp) { const m = new R.Mesh(tp[k], mats[k]); m.castShadow = k === "shirt" || k === "plate"; m.receiveShadow = true; p.add(m); }
+        p.scale.setScalar(kid ? .78 + hr() * .08 : .95 + hr() * .15); n++;
+        const w = new R.Group(); w.add(p); w.position.set(x + (hr() - .5) * .5, FLOOR0, z + (hr() - .5) * .5); w.rotation.y = (hr() - .5) * .7;
+        w.userData = { ph: hr() * 6, ry: w.rotation.y }; w.scale.setScalar(.001); platesG.add(w); plates.push(w);
+      });
+    }
+
+    /* 2 · 1.05 billion tonnes: a wall of one-tonne crates */
+    const cratesG = new R.Group(); binScene.add(cratesG);
+    /* land: a banana plantation, fruit dropping and rotting on the ground */
+    const plants = [], fallen = [];
+    {
+      const soil = new R.Mesh(new R.CircleGeometry(11.5, 64).rotateX(-Math.PI / 2), mk(std(0x2a1a0e, .98))); soil.position.set(BX, FLOOR0 + .02, BZ); soil.receiveShadow = true; soil.userData.nofit = true; cratesG.add(soil);
+      const [leafT] = tex(128, 512, (x, w, h) => {
+        x.fillStyle = "#3f7d22"; x.fillRect(0, 0, w, h);
+        for (let i = 0; i < 60; i++) { x.strokeStyle = `rgba(${i % 2 ? "90,150,50" : "40,90,20"},.5)`; x.lineWidth = 1.5; const y = i * 9; x.beginPath(); x.moveTo(64, y); x.lineTo(0, y - 30); x.moveTo(64, y); x.lineTo(128, y - 30); x.stroke(); }
+        x.fillStyle = "#a8c46a"; x.fillRect(60, 0, 8, h);
+        for (let i = 0; i < 14; i++) { x.fillStyle = "rgba(120,90,30,.55)"; const y = hr() * h; x.fillRect(hr() < .5 ? 0 : w - 18, y, 18, 6 + hr() * 20); }
+      });
+      const leafM = mk(std(0x7fb05a, .7, 0, { map: leafT, side: R.DoubleSide })), dryLeafM = mk(std(0x8a6a2a, .85, 0, { side: R.DoubleSide }));
+      const stemM = mk(std(0x6a7a34, .8)), stalkM = mk(std(0x5a6a2a, .8));
+      const leafGeo = (() => { const L = 4.6, g = new R.PlaneGeometry(1.3, L, 2, 12); g.translate(0, L / 2, 0); const p = g.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i) / L, x = p.getX(i); p.setX(i, x * Math.sin(Math.PI * Math.min(1, y * 1.15 + .08))); p.setZ(i, -y * y * 2.6 + Math.abs(x) * .25); } g.computeVertexNormals(); return g; })();
+      [[-7.4, -3.6, 1], [6.9, -4.4, .92], [-8.6, 2.6, .8], [8.2, 2.2, .86], [.6, -7.6, 1.05], [-3.8, -7, .78], [4.4, -7.4, .8]].forEach(([x, z, sc], pi) => {
+        const g = new R.Group(); g.position.set(BX + x, FLOOR0, BZ + z);
+        const H = 5.4;
+        const stem = new R.Mesh(new R.CylinderGeometry(.32, .52, H, 12, 4), stemM); stem.position.y = H / 2; stem.castShadow = true; g.add(stem);
+        const crown = new R.Group(); crown.position.y = H; g.add(crown);
+        for (let i = 0; i < 8; i++) { const l = new R.Mesh(leafGeo, i % 4 === 3 ? dryLeafM : leafM); l.rotation.set(-.55 - hr() * .35, i / 8 * 6.283 + hr() * .3, 0, "YXZ"); l.castShadow = true; crown.add(l); }
+        const st = new R.Mesh(new R.CylinderGeometry(.07, .07, 1.6, 6), stalkM); st.position.set(.45, -.6, 0); st.rotation.z = -.5; crown.add(st);
+        const bn = bunch(banMat); centre(bn); bn.scale.setScalar(.55); bn.position.set(.95, -1.3, 0); bn.rotation.set(Math.PI * .85, 0, .3); crown.add(bn);
+        g.scale.setScalar(sc); g.userData = { sc, d: pi * .07, ph: hr() * 6 }; g.visible = false; cratesG.add(g); plants.push(g);
+        for (let k = 0; k < 7; k++) {
+          const m = banMat.clone(); m.color = new R.Color(1, 1, 1);
+          const b = banana(m); b.scale.setScalar(.55); b.traverse(o => { if (o.isMesh) { o.castShadow = true; o.userData.nofit = true; } });
+          const a = hr() * 6.283, r = 1 + hr() * 2.6;
+          b.userData = { m, sx: BX + x * 1 + .9 * sc, sy: H * sc - 1.2, sz: BZ + z, gx: BX + x + Math.cos(a) * r, gz: BZ + z + Math.sin(a) * r, ry: hr() * 6.3, d: .15 + pi * .08 + k * .22 + hr() * .2, br: .7 + hr() * .3 };
+          b.visible = false; cratesG.add(b); fallen.push(b);
+        }
+      });
+    }
+    let landT0 = 0;
+    const landRipe = new R.Color(1, 1, 1), landRot = new R.Color(.2, .11, .05);
+
+    /* 3 · emissions: greenhouse gas pouring off the heap */
+    const gasG = new R.Group(); binScene.add(gasG); const puffs = [], gasTags = [];
+    {
+      const [smk] = tex(128, 128, (x, w, h) => { const g = x.createRadialGradient(64, 64, 4, 64, 64, 62); g.addColorStop(0, "rgba(255,255,255,1)"); g.addColorStop(.45, "rgba(255,255,255,.55)"); g.addColorStop(1, "rgba(255,255,255,0)"); x.fillStyle = g; x.fillRect(0, 0, w, h); });
+      for (let i = 0; i < 40; i++) {
+        const m = new R.Sprite(new R.SpriteMaterial({ map: smk, color: i % 3 ? 0x6e5f55 : 0xa0543a, transparent: true, opacity: 0, depthWrite: false }));
+        m.userData = { x: (hr() * 2 - 1) * 7, z: -6 + hr() * 7, ph: hr(), sp: .1 + hr() * .08, nofit: true };
+        gasG.add(m); puffs.push(m);
+      }
+      ["CO₂", "CH₄", "CO₂", "CH₄", "CO₂", "CH₄"].forEach((label, i) => {
+        const [t] = tex(256, 128, (x, w, h) => { x.font = "600 84px Inter, Arial, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle"; x.shadowColor = "#ff5a3c"; x.shadowBlur = 18; x.fillStyle = "#ffd9d0"; x.fillText(label, w / 2, h / 2); });
+        const sp = new R.Sprite(new R.SpriteMaterial({ map: t, transparent: true, opacity: 0, depthWrite: false }));
+        sp.scale.set(2.4, 1.2, 1); sp.userData = { x: -6 + i * 2.4, z: -3 + (i % 2) * 2, ph: i / 6 };
+        gasG.add(sp); gasTags.push(sp);
+      });
+    }
+
+    /* 4 · water used to grow food that is binned */
+    const rankG = new R.Group(); binScene.add(rankG);
+    const waterM = mk(phys({ color: 0x0b4fd0, roughness: .04, metalness: .1, transparent: true, opacity: .5, clearcoat: 1, envMapIntensity: 2, emissive: 0x06318a, emissiveIntensity: .5, depthWrite: false }));
+    const waterGeo = new R.CylinderGeometry(10, 10.4, 1, 72, 1); waterGeo.translate(0, .5, 0);
+    const water = new R.Mesh(waterGeo, waterM); water.position.set(BX, FLOOR0, BZ); water.userData.nofit = true; water.receiveShadow = true; rankG.add(water);
+    const drips = [], floats = [];
+    {
+      const fg = [new R.SphereGeometry(.28, 12, 8), (() => { const g = new R.SphereGeometry(.3, 12, 8); g.scale(1.7, .6, .9); return g; })(), new R.IcosahedronGeometry(.34, 1), new R.TubeGeometry(new R.QuadraticBezierCurve3(V(-.5, 0, 0), V(0, .3, 0), V(.5, 0, 0)), 10, .11, 6), (() => { const g = new R.SphereGeometry(.45, 10, 8); g.scale(1, .8, 1); return g; })()];
+      const fc = [[0xb3261e, 0xc9581c, 0x6b2a14], [0xb98a4e, 0x9c6b34], [0x5d7a2c, 0x7a8a3a, 0x4a4a22], [0x6b4a1c, 0x3d2a12, 0xa8862a], [0x0a0a0b, 0x18181a]];
+      for (let i = 0; i < 150; i++) {
+        const ti = i % 5; let x, z; do { const r = 2 + Math.sqrt(hr()) * 7.2, a = hr() * 6.283; x = BX + Math.cos(a) * r; z = BZ + Math.sin(a) * r * .8; } while (Math.abs(x - BX) < BW / 2 + .3 && Math.abs(z - BZ) < BD / 2 + .3);
+        const m = new R.Mesh(fg[ti], mk(std(fc[ti][i % fc[ti].length], ti === 4 ? .35 : .7))); m.castShadow = true;
+        m.userData = { nofit: true, x, z, ph: hr() * 6.3, r: hr() * 6.3, s: .8 + hr() * .6, sp: (hr() - .5) * .25 };
+        rankG.add(m); floats.push(m);
+      }
+      for (let i = 0; i < 14; i++) { /* spilling over the rim */
+        const ti = i % 4, m = new R.Mesh(fg[ti], mk(std(fc[ti][0], .7))); m.castShadow = true;
+        const side = i % 2 ? 1 : -1; m.userData = { nofit: true, spill: true, x: BX + (hr() - .5) * BW * .8, z: BZ + side * (BD / 2 + .1), dz: side, ph: hr(), r: hr() * 6.3 };
+        rankG.add(m); floats.push(m);
+      }
+    }
+    for (let i = 0; i < 26; i++) { const d = new R.Mesh(new R.SphereGeometry(.13, 10, 8), waterM); d.scale.y = 1.7; d.userData = { nofit: true, x: BX + (hr() * 2 - 1) * 7, z: BZ + (hr() * 2 - 1) * 5, ph: hr() }; rankG.add(d); drips.push(d); }
+
+    /* 5 · $1 trillion: towers of gold coins, more raining down */
+    const cashG = new R.Group(); binScene.add(cashG); const towers = [], drops = [];
+    {
+      const [et] = tex(64, 64, (x, w, h) => { x.fillStyle = "#e9b949"; x.fillRect(0, 0, w, h); x.fillStyle = "#a87a1e"; for (let i = 0; i < 8; i++) x.fillRect(0, i * 8 + 6, w, 2); });
+      const coinM = mk(std(0xf2c14e, .26, 1));
+      grid(2.3, (x, z) => {
+        if (hr() < .25) return;
+        const h = .8 + hr() * (z < -2 ? 5.5 : z < 1 ? 3.4 : 1.6);
+        const map = et.clone(); map.needsUpdate = true; map.repeat.set(4, h / .09 / 8);
+        const geo = new R.CylinderGeometry(.62, .62, 1, 32); geo.translate(0, .5, 0);
+        const m = new R.Mesh(geo, [mk(std(0xffffff, .3, 1, { map })), coinM, coinM]); m.castShadow = true;
+        m.position.set(x, FLOOR0, z); m.userData = { h, d: hr() * .4 }; m.scale.y = .001; m.visible = false;
+        cashG.add(m); towers.push(m);
+      });
+      const cg = new R.CylinderGeometry(.5, .5, .09, 28);
+      for (let i = 0; i < 46; i++) {
+        const c = new R.Mesh(cg, coinM); c.castShadow = true;
+        c.userData = { x: (hr() * 2 - 1) * 8.5, z: -6.5 + hr() * 10, ph: hr(), sp: .35 + hr() * .3, nofit: true };
+        cashG.add(c); drops.push(c);
+      }
+    }
+
+    const rig = new R.Group(); rig.position.set(.35, 0, .12 - BD / 2); binScene.add(rig);
+    binO.focus = () => ({ obj: scrG, a: smooth(.62, .95, curT) * (1 - smooth(1.2, 1.55, curT)) });
+    const alu = std(0xc9ced8, .3, 1), dark = std(0x16181e, .4, .3);
+    [binMat, rimMat, alu, dark, lbl.material, panel.material, kick.material].forEach(m => m._sc = 1);
+    const rp = (m, x, y, z) => { m.position.set(x, y, z); rig.add(m); return m; };
+    rp(new R.Mesh(new R.BoxGeometry(.4, .3, .34), dark), 0, BH - .05, 0);
+    rp(new R.Mesh(new R.CylinderGeometry(.05, .05, 1.25, 16), alu), 0, BH + .7, -.02);
+    const scrG = new R.Group(); scrG.position.set(0, BH + 2.0, .05); scrG.rotation.x = -.2; rig.add(scrG);
+    scrG.add(new R.Mesh(rounded(2.6, 1.6, .1, .07), dark));
+    const rt = new R.WebGLRenderTarget(1024, 576, { type: R.HalfFloatType });
+    const feed = new R.Mesh(new R.PlaneGeometry(2.44, 1.37), new R.MeshBasicMaterial({ map: rt.texture }));
+    feed.position.z = .095; scrG.add(feed);
+    const [hudT, hud] = tex(1024, 576, () => {});
+    hudT.wrapS = hudT.wrapT = R.ClampToEdgeWrapping;
+    const hudM = new R.Mesh(new R.PlaneGeometry(2.44, 1.37), new R.MeshBasicMaterial({ map: hudT, transparent: true, toneMapped: false }));
+    hudM.position.z = .1; scrG.add(hudM);
+    const cam = new R.Group(); cam.position.set(0, .9, .06); cam.rotation.x = .45; scrG.add(cam);
+    cam.add(new R.Mesh(new R.CylinderGeometry(.09, .09, .5, 24).rotateZ(Math.PI / 2), dark));
+    const lens = new R.Mesh(new R.CylinderGeometry(.06, .06, .03, 24).rotateX(Math.PI / 2), std(0x05060a, .05, .7)); lens.position.z = .085; cam.add(lens);
+    const camLed = new R.Mesh(new R.SphereGeometry(.014, 8, 6), new R.MeshBasicMaterial({ color: 0x3ddc84 })); camLed.position.set(.16, 0, .085); cam.add(camLed);
+    const clip = new R.Mesh(new R.BoxGeometry(.14, .16, .2), dark); clip.position.set(0, -.12, -.02); cam.add(clip);
+    const feedCam = new R.PerspectiveCamera(80, 16 / 9, .05, 40);
+    feedCam.position.set(.35, BH + 2.95, .12 - BD / 2 + .2); feedCam.rotation.set(-1.02, Math.PI, 0, "YXZ"); binScene.add(feedCam);
+    const dets = [{ o: mainBunch, n: "banana ×6", c: 4, kg: 1.1 }].concat(heap.filter(h => h.lab).map((h, i) => ({ o: h.h, n: h.lab.split(" · ").slice(0, 2).join(" · "), c: +h.cost.replace(/[^\d.]/g, ""), kg: [.21, .32, .28, .14][i] })));
+    const hb = new R.Box3(), hv = V(0, 0, 0);
+    function camRect(o) {
+      hb.setFromObject(o);
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      for (let i = 0; i < 8; i++) {
+        hv.set(i & 1 ? hb.max.x : hb.min.x, i & 2 ? hb.max.y : hb.min.y, i & 4 ? hb.max.z : hb.min.z).project(feedCam);
+        const sx = (hv.x + 1) / 2 * 1024, sy = (1 - hv.y) / 2 * 576;
+        x0 = Math.min(x0, sx); x1 = Math.max(x1, sx); y0 = Math.min(y0, sy); y1 = Math.max(y1, sy);
+      }
+      return { x0, y0, x1, y1 };
+    }
+    function drawHud(t, time) {
+      const x = hud; x.clearRect(0, 0, 1024, 576);
+      const k = clamp((t - .45) / .6, 0, 1), n = Math.min(dets.length, Math.floor(k * dets.length + .001));
+      let cost = 0, kg = 0;
+      x.font = "500 30px IBM Plex Mono, monospace"; x.textBaseline = "middle";
+      dets.forEach((d, i) => {
+        if (i > n) return;
+        const r = camRect(d.o), done = i < n, c = done ? "#ffffff" : "#aab0ff", L = 16;
+        if (!done && (time * 4 | 0) % 2) return;
+        x.strokeStyle = c; x.lineWidth = 3;
+        [[r.x0, r.y0, 1, 1], [r.x1, r.y0, -1, 1], [r.x0, r.y1, 1, -1], [r.x1, r.y1, -1, -1]].forEach(([a, b, u, v]) => { x.beginPath(); x.moveTo(a + u * L, b); x.lineTo(a, b); x.lineTo(a, b + v * L); x.stroke(); });
+        const lab = done ? d.n.split(" · ")[0] + " –$" + d.c.toFixed(2) : "scanning…", w = x.measureText(lab).width + 18;
+        const ly = r.y0 > 90 ? r.y0 - 26 : r.y1 + 26;
+        x.fillStyle = done ? "#ffffffee" : "#3340ffdd"; x.fillRect(r.x0, ly - 21, w, 42);
+        x.fillStyle = done ? "#0b0d12" : "#fff"; x.fillText(lab, r.x0 + 9, ly + 1);
+        if (done) { cost += d.c; kg += d.kg; }
+      });
+      if (k < 1) { const y = (time * .7 % 1) * 576, g = x.createLinearGradient(0, 0, 1024, 0); g.addColorStop(0, "#8f97ff00"); g.addColorStop(.5, "#ffffff"); g.addColorStop(1, "#8f97ff00"); x.fillStyle = g; x.fillRect(0, y, 1024, 3); }
+      x.fillStyle = "#0b0c10cc"; x.fillRect(0, 0, 1024, 56); x.fillRect(0, 500, 1024, 76);
+      x.font = "500 28px IBM Plex Mono, monospace";
+      x.fillStyle = (time * 2 | 0) % 2 ? "#ff5a3c" : "#ff5a3c55"; x.beginPath(); x.arc(28, 28, 10, 0, 7); x.fill();
+      x.fillStyle = "#fff"; x.fillText("BIN_CAM_02 · LIVE", 50, 29);
+      x.textAlign = "right"; x.fillText("23:48:" + String(59 - Math.floor(time * 2) % 60).padStart(2, "0"), 1004, 29); x.textAlign = "left";
+      x.fillStyle = "#c4c8db"; x.fillText(n + "/" + dets.length + " items · " + kg.toFixed(2) + " kg", 20, 539);
+      x.font = "600 44px Inter Tight, Arial, sans-serif"; x.textAlign = "right"; x.fillStyle = "#ff5a3c";
+      x.fillText("–$" + cost.toFixed(2), 1004, 540); x.textAlign = "left";
+      hudT.needsUpdate = true;
+    }
+
+    /* 9: a year of wasted food, as one landfill that shrinks */
+    const wasteG = new R.Group();
+    const wR = 10;
+    const wr = (() => { let z = 913; return () => ((z = (z * 16807) % 2147483647) / 2147483647); })();
+    const mounds = [[0, 0, 8.5, 4.2], [-4.4, 1.8, 6, 3.2], [4.2, -1.2, 6.6, 3.3], [1.4, 4.4, 4.4, 2.8], [-2.2, -4, 4.8, 3], [6.4, 3.2, 3, 2.4], [-6.8, -1.6, 2.8, 2.2]];
+    const wH = (x, z) => { let h = 0; for (const [mx, mz, mh, ms] of mounds) h = Math.max(h, mh * Math.exp(-((x - mx) ** 2 + (z - mz) ** 2) / (2 * ms * ms))); const d = Math.hypot(x, z); return h * (1 - smooth(wR - 2.5, wR, d)); };
+    { /* dirt bed, also what the camera frames */
+      const gg = new R.CircleGeometry(wR + 1.2, 72); gg.rotateX(-Math.PI / 2);
+      const gp = gg.attributes.position; for (let i = 0; i < gp.count; i++) { const x = gp.getX(i), z = gp.getZ(i), d = Math.hypot(x, z), k = d > .01 ? 1 + .09 * Math.sin(Math.atan2(z, x) * 7) : 1; gp.setX(i, x * k); gp.setZ(i, z * k); }
+      const bed = new R.Mesh(gg, std(0x241a12, .97)); bed.receiveShadow = true; wasteG.add(bed);
+      const proxy = new R.Mesh(new R.BoxGeometry(wR * 2.1, 8.6, wR * 2.1), new R.MeshBasicMaterial({ visible: false })); proxy.position.y = 4.3; wasteG.add(proxy);
+    }
+    const wTypes = [
+      { g: new R.SphereGeometry(.26, 12, 8), c: [0xb3261e, 0x8a3a1a, 0xc9581c, 0x6b2a14], n: 520 },
+      { g: (() => { const g = new R.SphereGeometry(.3, 12, 8); g.scale(1.6, .7, .9); return g; })(), c: [0xb98a4e, 0x9c6b34, 0x6d5a3a, 0x8f8a5a], n: 420 },
+      { g: new R.IcosahedronGeometry(.34, 1), c: [0x5d7a2c, 0x7a8a3a, 0x4a4a22, 0x8a7a3a], n: 380 },
+      { g: new R.TubeGeometry(new R.QuadraticBezierCurve3(V(-.45, 0, 0), V(0, .28, 0), V(.45, 0, 0)), 10, .1, 6), c: [0x6b4a1c, 0x3d2a12, 0xa8862a, 0x56401a], n: 460 },
+      { g: (() => { const g = new R.SphereGeometry(.42, 10, 8); g.scale(1, .85, 1); return g; })(), c: [0x0a0a0b, 0x141416, 0x1c1c1e], n: 170 }
+    ];
+    const wItems = [], wMesh = [], wCol = new R.Color(), wDum = new R.Object3D(), wBlue = new R.Color(0x8f97ff);
+    wTypes.forEach((ty, ti) => {
+      const m = new R.InstancedMesh(ty.g, std(0xffffff, ti === 4 ? .35 : .75), ty.n);
+      m.castShadow = m.receiveShadow = true; m.userData.nofit = true; m.frustumCulled = false; wasteG.add(m); wMesh.push(m);
+      for (let i = 0; i < ty.n; i++) {
+        let x, z, h; do { const r = Math.sqrt(wr()) * wR * .92, an = wr() * 6.283; x = Math.cos(an) * r; z = Math.sin(an) * r; h = wH(x, z); } while (h < .08 && wr() > .15);
+        const y = Math.max(.1, h - wr() * .45);
+        const it = { m, i, x, y, z, rx: wr() * 6.3, ry: wr() * 6.3, rz: wr() * 6.3, s: .75 + wr() * .7, c: new R.Color(ty.c[(wr() * ty.c.length) | 0]).multiplyScalar(.55 + wr() * .5) };
+        wItems.push(it);
+      }
+    });
+    /* the food-service slice: the 28% at the top of the pile goes first */
+    wItems.forEach(it => { it.cut = wr() < .28; it.o = wr(); });
+    let wlP = -1, pileS = 0, pileT = 0;
+    wItems.forEach(it => { it.o2 = it.cut ? it.o * .28 : .36 + it.o * .52; });
+    function wasteDraw(p) {
+      if (p === wlP) return; wlP = p;
+      for (const it of wItems) {
+        const k = smooth(it.o2, it.o2 + .12, p), hi = smooth(it.o2 - .14, it.o2, p) * (1 - k);
+        wCol.copy(it.c).lerp(wBlue, hi * .9);
+        wDum.position.set(it.x, it.y * (1 - .55 * p) + k * 1.6, it.z); wDum.rotation.set(it.rx + k * 3, it.ry, it.rz); wDum.scale.setScalar(Math.max(.0001, it.s * (1 - k))); wDum.updateMatrix();
+        it.m.setMatrixAt(it.i, wDum.matrix); it.m.setColorAt(it.i, wCol);
+      }
+      wMesh.forEach(m => { m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; });
+    }
+    wasteDraw(0);
+    { /* tiny landfill trucks for scale */
+      const tb = mk(std(0xe0b21e, .5, .2)), tc = mk(std(0xf2f2ee, .4)), tw = mk(std(0x111111, .7));
+      [[-9.6, 4.2, .9], [9.2, -3.6, -2.3], [3, 9.6, 2.6], [-5.5, -8.9, -.5]].forEach(([x, z, ry]) => {
+        const tr = new R.Group(); tr.position.set(x, 0, z); tr.rotation.y = ry;
+        const body = new R.Mesh(new R.BoxGeometry(.9, .42, .42), tb); body.position.set(-.12, .32, 0); body.rotation.z = .25; body.castShadow = true;
+        const cab = new R.Mesh(new R.BoxGeometry(.3, .36, .4), tc); cab.position.set(.48, .28, 0); cab.castShadow = true;
+        tr.add(body, cab);
+        [-.38, 0, .45].forEach(wx => [-.2, .2].forEach(wz => { const w = new R.Mesh(new R.CylinderGeometry(.09, .09, .07, 10), tw); w.rotation.x = Math.PI / 2; w.position.set(wx, .09, wz); tr.add(w); }));
+        tr.traverse(m => { if (m.isMesh) m.userData.nofit = true; }); wasteG.add(tr);
+      });
+    }
+    const pot = wasteG;
+    const potO = scene_(pot, 9, .3, 1); potO.vf = t => clamp((t - 8.55) * 3.2, 0, 1);
+
+    /* floor that only catches shadows */
+    const ground = new R.Mesh(new R.PlaneGeometry(80, 80), new R.ShadowMaterial({ opacity: .5 }));
+    ground.rotation.x = -Math.PI / 2; ground.position.y = FLOOR;
+    const BINFLOOR = -BINH; ground.receiveShadow = true; world.add(ground);
+    const [aoT] = tex(256, 256, x => { const g = x.createRadialGradient(128, 128, 0, 128, 128, 128); g.addColorStop(0, "rgba(0,0,0,.65)"); g.addColorStop(.6, "rgba(0,0,0,.25)"); g.addColorStop(1, "rgba(0,0,0,0)"); x.fillStyle = g; x.fillRect(0, 0, 256, 256); });
+    const ao = new R.Mesh(new R.PlaneGeometry(1, 1), new R.MeshBasicMaterial({ map: aoT, transparent: true, depthWrite: false }));
+    ao.rotation.x = -Math.PI / 2; ao.position.y = .002; world.add(ao);
+
+    world.traverse(o => {
+      if (!o.isMesh || o === ground || o === ao) return;
+      const mats = Array.isArray(o.material) ? o.material : [o.material];
+      mats.forEach(scanify);
+      const clear = mats.some(m => m.transmission > .5);
+      o.castShadow = !clear; o.receiveShadow = true;
+    });
+
+    /* ---------- layout: fit the active object inside its own zone ---------- */
+    let W = 1, H = 1, wide = true, fitS = 1, first = true;
+    function size() {
+      W = frameEl.clientWidth; H = frameEl.clientHeight;
+      renderer.setSize(W, H, false);
+      camera.aspect = W / H; camera.updateProjectionMatrix();
+      wide = W > 820; first = true;
+    }
+    addEventListener("resize", size); size();
+    let curT = 0;
+    function zone() {
+      const fr = frameEl.getBoundingClientRect(), lg = document.querySelector(".log").getBoundingClientRect(), wo = document.querySelector(".worth").getBoundingClientRect();
+      if (wide) return { x0: W * .43, x1: W - 30, y0: 120, y1: lerp(lg.top - fr.top - 40, H - 34, 1 - smooth(.3, .7, curT)) };
+      const pz = 1 - smooth(.3, .7, curT), cp = document.querySelector(".copy").getBoundingClientRect(), co = document.getElementById("callout");
+      return { x0: 18, x1: W - 18, y0: lerp(wo.bottom - fr.top + 44, 64 + co.offsetHeight - 30, pz), y1: lerp(lg.top - fr.top - 18, cp.top - fr.top - 14, pz) };
+    }
+
+    const box3 = new R.Box3(), cv = V(0, 0, 0);
+    function rectOf(obj, scaleTo) {
+      const keep = obj.scale.x;
+      if (scaleTo != null) obj.scale.setScalar(scaleTo);
+      obj.updateMatrixWorld(true);
+      box3.setFromObject(obj);
+      if (scaleTo != null) { obj.scale.setScalar(keep); obj.updateMatrixWorld(true); }
+      let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+      obj.traverseVisible(m => {
+        if (!m.isMesh || !m.visible || m.userData.nofit) return;
+        const p = m.geometry.attributes.position, step = Math.max(1, (p.count / 160) | 0);
+        for (let i = 0; i < p.count; i += step) {
+          cv.fromBufferAttribute(p, i).applyMatrix4(m.matrixWorld).project(camera);
+          const sx = (cv.x + 1) / 2 * W, sy = (1 - cv.y) / 2 * H;
+          if (sx < x0) x0 = sx; if (sx > x1) x1 = sx; if (sy < y0) y0 = sy; if (sy > y1) y1 = sy;
+        }
+      });
+      return { x0, y0, x1, y1, min: box3.min.clone(), max: box3.max.clone() };
+    }
+    function fit(o, k) {
+      const z = zone(); let r = rectOf(o.g, o.s);
+      if (o.focus) { const f = o.focus(); if (f.a > .002) { const q = rectOf(f.obj); r = { x0: lerp(r.x0, q.x0, f.a), y0: lerp(r.y0, q.y0, f.a), x1: lerp(r.x1, q.x1, f.a), y1: lerp(r.y1, q.y1, f.a) }; } }
+      const sw = z.x1 - z.x0, sh = Math.max(80, z.y1 - z.y0), bw = r.x1 - r.x0, bh = r.y1 - r.y0;
+      const ratio = Math.max(bw / sw, bh / sh) || 1;
+      fitS = clamp(fitS * (1 + (.86 / ratio - 1) * k), .05, 6);
+      world.scale.setScalar(fitS);
+      const dist = camera.position.distanceTo(world.position);
+      const perPx = 2 * Math.tan(camera.fov * Math.PI / 360) * dist / H;
+      world.position.x += ((z.x0 + z.x1) / 2 - (r.x0 + r.x1) / 2) * perPx * k;
+      world.position.y -= ((z.y0 + z.y1) / 2 - (r.y0 + r.y1) / 2) * perPx * k;
+      world.updateMatrixWorld(true);
+    }
+
+    const place = (el, r, pad, op) => {
+      el.style.opacity = op;
+      if (op <= 0) return;
+      el.style.transform = `translate(${r.x0 - pad}px,${r.y0 - pad}px)`;
+      el.style.width = (r.x1 - r.x0 + pad * 2) + "px"; el.style.height = (r.y1 - r.y0 + pad * 2) + "px";
+    };
+    const easeBack = x => x <= 0 ? 0 : x >= 1 ? 1 : 1 + 2.2 * (x - 1) ** 3 + 1.2 * (x - 1) ** 2;
+    let lastR = -1, mx = 0, my = 0, activeO = objs[0];
+
+    let pfN = 0, pfT = 0, pfLast = 0;
+    const adapt = now => {
+      if (pfLast && document.visibilityState === "visible") { const d = now - pfLast; if (d < 250) { pfT += d; pfN++; } }
+      pfLast = now;
+      if (pfN >= 90) { const avg = pfT / pfN; pfN = 0; pfT = 0;
+        if (avg > 38 && dpr > .75) { dpr = Math.max(.75, +(dpr - .25).toFixed(2)); renderer.setPixelRatio(dpr); size(); }
+        else if (avg > 45 && renderer.shadowMap.enabled) { renderer.shadowMap.enabled = false; scene.traverse(o => { if (o.material) [].concat(o.material).forEach(m => m.needsUpdate = true); }); }
+      }
+    };
+    return function frame(t, time) {
+      adapt(time * 1000);
+      curT = t;
+      if (scrollY > story.offsetTop + story.offsetHeight) return;
+      const rect = frameEl.getBoundingClientRect(), inside = px > -999;
+      mx += ((inside ? (px - rect.left) / W * 2 - 1 : 0) - mx) * .05;
+      my += ((inside ? (py - rect.top) / H * 2 - 1 : 0) - my) * .05;
+
+      const r = clamp((t - 2) / 2, 0, 1);
+      if (Math.abs(r - lastR) > .006) { paintBanana(banCtx, r); banTex.needsUpdate = true; lastR = r; }
+
+      let best = 0;
+      for (const o of objs) {
+        const v = o.vf ? o.vf(t) : clamp(1 - Math.max(0, Math.abs(t - o.c) - o.hold) * 1.9, 0, 1);
+        o.v = v; o.g.visible = v > .002;
+        if (v > best) { best = v; activeO = o; }
+        if (!o.g.visible) continue;
+        o.g.scale.setScalar(o.s * Math.max(.001, easeBack(v)));
+        o.g.rotation.y = (1 - v) * 1.4 * o.spin * Math.sign(t - o.c || 1) + Math.sin(time * .35 + o.c) * .14 - .25;
+      }
+      heap.forEach((h, i) => {
+        const f = smooth(1.8 + i * .02, 2 + i * .02, t);
+        h.f = f;
+        h.h.scale.setScalar(Math.max(.001, 1 - f));
+        h.h.visible = f < .999;
+      });
+      /* cursor pushes the food around, springs back */
+      let lp = null;
+      if (inside && px >= rect.left && px <= rect.right && py >= rect.top && py <= rect.bottom && binO.g.visible) {
+        ndc.set((px - rect.left) / W * 2 - 1, -((py - rect.top) / H * 2 - 1));
+        ray.setFromCamera(ndc, camera);
+        if (ray.ray.intersectPlane(floorP, hitP)) lp = binScene.worldToLocal(hitP.clone());
+      }
+      const push = (o, x, z, rad, str) => {
+        if (lp) {
+          const dx = x + o.ox - lp.x, dz = z + o.oz - lp.z, d = Math.hypot(dx, dz);
+          if (d < rad && d > 1e-4) { const k = (1 - d / rad) ** 2 * str; o.vx += dx / d * k; o.vz += dz / d * k; }
+        }
+        o.vx += -o.ox * .045; o.vz += -o.oz * .045;
+        o.vx *= .86; o.vz *= .86;
+        o.ox += o.vx; o.oz += o.vz;
+      };
+      heap.forEach(h => {
+        if (!h.h.visible) return;
+        push(h, h.bx, h.bz, 1.5, .05);
+        h.h.position.x = h.bx + h.ox; h.h.position.z = h.bz + h.oz;
+        h.spin += (h.vx - h.vz) * .35;
+        h.h.rotation.set(-h.vz * 2.2, h.ry + h.spin, h.vx * 2.2);
+      });
+      push(bunchBase, 0, 0, 1.9, .018);
+      mainBunch.position.x = mbx + bunchBase.ox; mainBunch.position.z = mbz + bunchBase.oz;
+      mainBunch.rotation.set(-bunchBase.vz * 1.5, bunchBase.ox * .25, bunchBase.vx * 1.5);
+      
+      slices.rotation.y = time * 2.4;
+      { pileS += ((window.zwkPile || 0) - pileS) * (1 - Math.exp(-Math.min(.25, Math.max(0, time - pileT)) * 6)); pileT = time;
+        window.zwkWL = pileS; wasteDraw(+pileS.toFixed(3)); }
+      const bk = 1 - smooth(1.6, 1.9, t), rk = smooth(.3, .95, t) * bk;
+      binG.scale.setScalar(Math.max(.001, bk));
+      const bs = 1 - smooth(.25, .75, t), bf = 1 - smooth(.08, .38, t), want = window.zwkFact || 0;
+      const fk = 1 - Math.exp(-Math.min(.25, Math.max(0, time - fvT)) * 5.5); fvT = time;
+      for (let i = 0; i < 6; i++) { const vw = [0, 1, 2, 4, 3, 5][want], on = i === vw || (i === 0 && vw === 3); FV[i] += ((on ? 1 : 0) - FV[i]) * fk; }
+      const eB = bs * FV[0];
+      bags.forEach((b, i) => { const k = clamp(eB * 1.5 - (i / bags.length) * .5, 0, 1); b.scale.setScalar(Math.max(.001, easeBack(k)) * 1.3 * b.userData.s); b.visible = k > .01; });
+      doom.intensity = 2.6 * Math.max(eB, bf * FV[3]); flies.visible = eB > .02;
+      ringG.visible = bs > .02;
+      if (ringG.visible) {
+        const now = performance.now(), a = ((now / 1600) % 1 - .44 + 1) % 1;
+        fillRing(ringS, 11, now / 2600); ringS.material.opacity = .95 * bs;
+        fillRing(ringS2, 12.2, -now / 3400); ringS2.material.opacity = .3 * bs; ringGlow.material.opacity = .14 * bs;
+        rippleDraw(now, bs);
+      }
+      { const e = bf * FV[1]; platesG.visible = e > .01; if (platesG.visible) plates.forEach((p, i) => { const k = clamp(e * 1.6 - (i / plates.length) * .6, 0, 1); p.visible = k > .01; p.scale.set(Math.max(.001, k), Math.max(.001, easeBack(k)), Math.max(.001, k)); p.rotation.y = p.userData.ry + Math.sin(time * .8 + p.userData.ph) * .07; }); }
+      { const e = bf * FV[2]; cratesG.visible = e > .01; if (cratesG.visible) {
+        if (e < .3) landT0 = 0; else if (!landT0) landT0 = time; const lt = landT0 ? time - landT0 : 0;
+        plants.forEach(g => { const u = g.userData, k = clamp(e * 1.6 - u.d, 0, 1); g.visible = k > .01; g.scale.set(u.sc * Math.max(.001, k), u.sc * Math.max(.001, easeBack(k)), u.sc * Math.max(.001, k)); g.rotation.z = Math.sin(time * .9 + u.ph) * .025; g.children[1].rotation.y = Math.sin(time * .6 + u.ph) * .08; });
+        fallen.forEach(b => { const u = b.userData, q = clamp((lt - u.d) / .7, 0, 1); b.visible = q > 0 && e > .3; if (!b.visible) return;
+          const fall = q * q, bounce = q >= 1 ? Math.max(0, Math.sin(clamp((lt - u.d - .7) / .35, 0, 1) * Math.PI)) * .35 : 0;
+          b.position.set(lerp(u.sx, u.gx, q), lerp(u.sy, FLOOR0 + .25, fall) + bounce, lerp(u.sz, u.gz, q)); b.rotation.set(q * 2.4 * (1 - Math.min(1, q)) , u.ry, q >= 1 ? Math.PI / 2 - .2 : q * 5);
+          u.m.color.copy(landRipe).lerp(landRot, smooth(0, 6, lt - u.d - .7) * u.br); });
+      } }
+      { const e = bf * FV[3]; gasG.visible = e > .01; if (gasG.visible) {
+          puffs.forEach(p => { const u = p.userData, l = (time * u.sp + u.ph) % 1; p.position.set(u.x + Math.sin(l * 4 + u.ph * 9) * .8, .5 + l * 7.5, u.z); p.scale.setScalar(2.2 + l * 6); p.material.rotation = u.ph * 6 + l; p.material.opacity = Math.sin(Math.PI * l) * .55 * e; });
+          gasTags.forEach(g => { const u = g.userData, l = (time * .09 + u.ph) % 1; g.position.set(u.x, 2 + l * 6, u.z + 2.5); g.material.opacity = Math.sin(Math.PI * l) * e; });
+      } }
+      { const e = bf * FV[4]; rankG.visible = e > .01; if (rankG.visible) { const lv = smooth(0, 1, e), wl = lv * 3.15 + Math.sin(time * 1.3) * .06 * lv; water.scale.y = Math.max(.001, wl);
+        floats.forEach(f => { const u = f.userData; if (u.spill) { const q = (time * .35 + u.ph) % 1; f.position.set(u.x, FLOOR0 + BINH + .25 - q * q * 1.2, u.z + u.dz * q * 1.6); f.rotation.set(u.r + q * 4, u.r, q * 3); f.visible = lv > .6; return; }
+          const a = time * u.sp + u.ph; f.position.set(BX + (u.x - BX) * (1 + Math.sin(a) * .04), FLOOR0 + wl + Math.sin(time * 1.6 + u.ph) * .07 - .06, BZ + (u.z - BZ) * (1 + Math.cos(a) * .04)); f.rotation.set(Math.sin(time + u.ph) * .25, u.r + time * u.sp, Math.cos(time * .8 + u.ph) * .2); f.scale.setScalar(u.s * clamp(lv * 1.4 - .2, .001, 1)); f.visible = lv > .1; }); waterM.opacity = .5 * smooth(0, .3, e); drips.forEach(d => { const u = d.userData, q = (time * .5 + u.ph) % 1; d.position.set(u.x, FLOOR0 + 9 - q * 9, u.z); d.visible = e > .3 && d.position.y > FLOOR0 + wl; }); } }
+      { const e = bf * FV[5]; cashG.visible = e > .01; if (cashG.visible) {
+          towers.forEach((m, i) => { const u = m.userData, k = clamp(e * 1.6 - u.d - (i / towers.length) * .2, 0, 1); m.visible = k > .01; m.scale.y = Math.max(.001, easeBack(k)) * u.h; });
+          drops.forEach(c => { const u = c.userData, l = (time * u.sp + u.ph) % 1; c.position.set(u.x, FLOOR0 + 14 * (1 - l), u.z); c.rotation.set(time * 3 + u.ph * 9, 0, time * 2 + u.ph * 5); c.visible = e > .3 && l > .05; });
+      } }
+      if (flies.visible) flies.children.forEach(f => {
+        const u = f.userData, a = time * u.sp + u.ph;
+        f.position.set(u.cx + Math.sin(a) * u.r + Math.sin(time * 13 + u.ph) * .08, u.cy + Math.sin(a * 1.7) * .5 + Math.sin(time * 17 + u.ph) * .06, u.cz + Math.cos(a * .9) * u.r);
+        f.rotation.y = -a; f.children[1].scale.y = .25 + Math.abs(Math.sin(time * 70 + u.ph)); f.scale.setScalar(bs);
+      });
+      ground.position.y = bk > .5 ? BINFLOOR : FLOOR; ao.position.y = ground.position.y + .002;
+      rig.scale.setScalar(Math.max(.001, easeBack(rk))); rig.position.y = (1 - rk) * .8;
+      camLed.material.color.setHex((time * 2 | 0) % 2 ? 0x3ddc84 : 0x1a5c38);
+      binO.track = rk > .5 ? scrG : mainBunch;
+
+      world.rotation.y += (mx * .22 - world.rotation.y) * .05;
+      camera.position.x += (mx * .6 - camera.position.x) * .04;
+      camera.position.y += (lerp(5.2, 7.2, bk) - my * .5 - camera.position.y) * .06;
+      camera.position.z += (lerp(12, 11, bk) - camera.position.z) * .06;
+      camera.lookAt(0, 1.2, 0);
+      camera.updateMatrixWorld();
+      world.updateMatrixWorld(true);
+
+      pipe.classList.toggle("nar", !wide);
+      { const z = zone(); if (wide) z.y1 = H - 28; Object.assign(pipe.style, { left: z.x0 + "px", top: z.y0 + "px", width: (z.x1 - z.x0) + "px", height: Math.max(150, z.y1 - z.y0) + "px", right: "auto" }); }
+      if (first) { for (let i = 0; i < 60; i++) fit(activeO, .5); first = false; }
+      else fit(activeO, .08);
+
+      key.position.set(world.position.x + 5, world.position.y + 9, 6);
+      const ar = rectOf(activeO.track || activeO.g);
+      const fr0 = rectOf(activeO.g), span = Math.max(fr0.max.x - fr0.min.x, fr0.max.z - fr0.min.z) / fitS;
+      ao.scale.setScalar(span * 1.15 * activeO.v);
+
+      /* scan band sweeping each object */
+      const ph = (time * .38) % 1, sy = lerp(ar.min.y - .05, ar.max.y + .05, ph);
+      SU.uScanY.value = sy;
+      SU.uScanW.value = Math.max(.008, (ar.max.y - ar.min.y) * .01);
+      SU.uScanOn.value = smooth(.6, 1, best) * (ph < .92 ? 1 : (1 - ph) / .08) * smooth(.3, .7, t);
+
+      place(mainBox, ar, 14, smooth(.5, .95, best) * smooth(.3, .7, t));
+      if (t < .75) {
+        const br = rectOf(binG), cw = callout.offsetWidth, ch = callout.offsetHeight, zz = zone();
+        const tipX = br.x0 - 6, tipY = br.y0 + (br.y1 - br.y0) * .45;
+        { const bb = rectOf(binG); const fv = V(0, 0, 12.8).applyMatrix4(ringG.matrixWorld).project(camera); window.zwkT = { x: (bb.x0 + bb.x1) / 2, y: (bb.y0 + bb.y1) / 2, r: clamp(Math.max(bb.x1 - bb.x0, bb.y1 - bb.y0) * .64, 56, 240), hy: (1 - fv.y) / 2 * H }; }
+        callout.style.transform = wide ? `translate(${clamp(window.zwkT.x - cw / 2, zz.x0 - 20, W - cw - 12)}px,70px)` : `translate(14px,62px)`;
+        ao.material.opacity = lerp(.35, 1, smooth(.3, .7, t)); ground.material.opacity = lerp(.3, .5, smooth(.3, .7, t));
+      }
+      const ml = mainBox.querySelector(".lab");
+      ml.style.left = Math.min(0, W - 10 - (ar.x0 - 14) - ml.offsetWidth) + "px";
+      scanl.style.top = (14 + (1 - ph) * (ar.y1 - ar.y0)) + "px";
+      scanl.style.opacity = SU.uScanOn.value;
+
+      const taken = [{ x0: ar.x0 - 14, x1: ar.x0 + 380, y0: ar.y0 - 60, y1: ar.y0 - 14 }];
+      const hit = a => taken.some(b => a.x0 < b.x1 && a.x1 > b.x0 && a.y0 < b.y1 && a.y1 > b.y0);
+      heap.filter(h => h.box).forEach(h => {
+        let op = 0 && wide && binO.g.visible ? (1 - smooth(0, .3, h.f)) * smooth(.6, 1, binO.v) * (1 - smooth(.3, .6, t)) : 0;
+        if (op <= 0) { h.box.style.opacity = 0; return; }
+        const rr = rectOf(h.h), lw = h.box.querySelector('.lab').offsetWidth + 4;
+        const top = { x0: rr.x0 - 6, x1: rr.x0 - 6 + lw, y0: rr.y0 - 40, y1: rr.y0 - 8 };
+        const bot = { x0: rr.x0 - 6, x1: rr.x0 - 6 + lw, y0: rr.y1 + 8, y1: rr.y1 + 40 };
+        let lo = false;
+        if (!hit(top)) taken.push(top); else if (!hit(bot)) { taken.push(bot); lo = true; } else op = 0;
+        h.box.classList.toggle('lo', lo);
+        place(h.box, rr, 6, op);
+      });
+
+      if (rk > .02 && binO.g.visible) {
+        drawHud(t, time);
+        rig.visible = false;
+        scene.background = bgTex; renderer.setRenderTarget(rt); renderer.render(scene, feedCam); renderer.setRenderTarget(null); scene.background = null;
+        rig.visible = true;
+      }
+      renderer.render(scene, camera);
+    };
+  }
+}
+</script>
+<audio id="bgm" preload="auto"></audio>
+<button class="snd" id="snd" type="button" aria-pressed="false" aria-label="Turn music on"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><b id="sndL">Sound off</b></button>
+<script>
+/* music follows the scroll: top of the page = start of the track, bottom = end */
+(() => {
+  const au = document.getElementById("bgm"), btn = document.getElementById("snd"), lab = document.getElementById("sndL");
+  let on = false, chosen = false, lastScroll = -1e9, vol = 0;
+  const still = matchMedia("(prefers-reduced-motion:reduce)").matches;
+  au.preservesPitch = true; au.mozPreservesPitch = true;
+  let ready = false; const DUR = 134.6;
+  fetch("music.mp3").then(r => r.blob()).then(b => { au.src = URL.createObjectURL(b); au.addEventListener("loadedmetadata", () => { ready = true; if (on) { try { au.currentTime = target(); } catch (e) {} } }, { once: true }); }).catch(() => { au.src = "music.mp3"; ready = true; });
+  const dur = () => isFinite(au.duration) && au.duration > 0 ? au.duration : DUR;
+  const target = () => { const max = document.documentElement.scrollHeight - innerHeight; const p = max > 0 ? Math.min(1, Math.max(0, scrollY / max)) : 0; return p * Math.max(0, dur() - 1.5); };
+  const set = v => {
+    on = v; btn.classList.toggle("on", on); btn.setAttribute("aria-pressed", on); btn.setAttribute("aria-label", on ? "Turn music off" : "Turn music on"); lab.textContent = on ? "Sound on" : "Sound off";
+    if (on) { if (Math.abs(au.currentTime - target()) > 1) { try { au.currentTime = target(); } catch (e) {} } lastScroll = performance.now(); au.play().catch(() => set(false)); }
+  };
+  btn.addEventListener("click", e => { e.stopPropagation(); chosen = true; set(!on); });
+  const first = e => { if (chosen || on || e.target.closest("#snd")) return; chosen = true; set(true); };
+  addEventListener("pointerdown", first, true); addEventListener("keydown", first, true);
+  addEventListener("scroll", () => { lastScroll = performance.now(); if (on && au.paused) au.play().catch(() => {}); }, { passive: true });
+  const tick = () => {
+    requestAnimationFrame(tick);
+    if (!on) { vol = Math.max(0, vol - .04); au.volume = vol; if (vol === 0 && !au.paused) au.pause(); return; }
+    if (!ready) return;
+    const tg = target(), d = tg - (au.currentTime || 0), idle = performance.now() - lastScroll;
+    if (Math.abs(d) > 3.5) { try { au.currentTime = tg; } catch (e) {} au.playbackRate = 1; }
+    else { const pr = still ? 1 : Math.min(1.8, Math.max(.6, 1 + d * .45)); if (isFinite(pr)) au.playbackRate = pr; }
+    const want = idle < 1500 ? 1 : au.currentTime > tg + 8 ? 0 : .55;
+    vol += (want - vol) * .06; au.volume = Math.min(1, Math.max(0, vol));
+    if (want === 0 && vol < .02) { if (!au.paused) au.pause(); } else if (au.paused) au.play().catch(() => {});
+  };
+  requestAnimationFrame(tick);
+})();
+</script>
+</body>
+</html>
