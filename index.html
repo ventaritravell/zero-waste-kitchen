@@ -850,11 +850,12 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     cv.addEventListener("webglcontextlost", () => { lostAt = performance.now(); setTimeout(() => { if (lostAt) document.documentElement.classList.add("nogl"); }, 2500); });
     cv.addEventListener("webglcontextrestored", () => { lostAt = 0; document.documentElement.classList.remove("nogl"); }); }
 
+  const frameBox = $("frame");
   function loop(now) {
     requestAnimationFrame(loop);
     T = reduce ? target : T + (target - T) * .1;
     ui(T, now / 1000);
-    if (gl) gl(T, now / 1000);
+    if (gl) { const fb = frameBox.getBoundingClientRect(); if (fb.bottom > 0 && fb.top < innerHeight) gl(T, now / 1000); }
   }
   requestAnimationFrame(loop);
 
@@ -867,7 +868,9 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     renderer.outputEncoding = R.sRGBEncoding;
     renderer.toneMapping = R.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.45;
-    renderer.shadowMap.enabled = true;
+    const touch = matchMedia("(pointer:coarse)").matches;
+    if (touch) { dpr = Math.min(dpr, 1.25); renderer.setPixelRatio(dpr); }
+    renderer.shadowMap.enabled = !touch;
     renderer.shadowMap.type = R.PCFSoftShadowMap;
     const scene = new R.Scene();
     const camera = new R.PerspectiveCamera(30, 1, .1, 200);
@@ -941,7 +944,11 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     }
 
     const std = (c, r = .5, m = 0, extra = {}) => new R.MeshStandardMaterial(Object.assign({ color: c, roughness: r, metalness: m }, extra));
-    const phys = o => new R.MeshPhysicalMaterial(o);
+    const phys = o => {
+      if (!o.transmission) return new R.MeshPhysicalMaterial(o);
+      const m = new R.MeshPhysicalMaterial({ ...o, transmission: 0, thickness: 0, transparent: true, depthWrite: false, opacity: .14 + (1 - o.transmission) * 1.2, specularIntensity: 1, envMapIntensity: 1.4 });
+      m.userData.clear = 1; return m;
+    };
     const glass = phys({ color: 0xffffff, transmission: 1, roughness: .04, thickness: .35, ior: 1.45, transparent: true, clearcoat: 1, clearcoatRoughness: .05 });
     const plastic = phys({ color: 0xffffff, transmission: .92, roughness: .12, thickness: .2, ior: 1.4, transparent: true });
 
@@ -1297,6 +1304,15 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     /* poster scene: bin bags full of food around the bin */
     const bagsG = new R.Group(); binScene.add(bagsG);
     const bagProf = new R.SplineCurve([[0, 0], [.8, .03], [1.05, .3], [1.12, .9], [1.06, 1.6], [.9, 2.1], [.55, 2.45], [.2, 2.6], [.06, 2.64]].map(([r, y]) => new R.Vector2(r, y))).getPoints(40);
+    const mergeG = (parts, withColor) => {
+      let n = 0; const flat = parts.map(([g, mtx, c]) => { let q = g.index ? g.toNonIndexed() : g.clone(); q.applyMatrix4(mtx); n += q.attributes.position.count; return [q, c]; });
+      const pos = new Float32Array(n * 3), nor = new Float32Array(n * 3), col = withColor ? new Float32Array(n * 3) : null; let o = 0;
+      flat.forEach(([q, c]) => { const k = q.attributes.position.count; pos.set(q.attributes.position.array, o * 3); nor.set(q.attributes.normal.array, o * 3);
+        if (col) for (let i = 0; i < k; i++) col.set([c.r, c.g, c.b], (o + i) * 3); o += k; });
+      const r = new R.BufferGeometry(); r.setAttribute("position", new R.BufferAttribute(pos, 3)); r.setAttribute("normal", new R.BufferAttribute(nor, 3));
+      if (col) r.setAttribute("color", new R.BufferAttribute(col, 3)); return r;
+    };
+    let blackBagM = null;
     function trashBag(clear, sd) {
       const g = new R.Group();
       const geo = new R.LatheGeometry(bagProf, 72), p = geo.attributes.position;
@@ -1308,22 +1324,28 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
       }
       geo.computeVertexNormals();
       const mat = clear ? phys({ color: 0xffffff, transmission: .92, roughness: .16, thickness: .25, ior: 1.35, transparent: true, clearcoat: 1 })
-                        : phys({ color: 0x050506, roughness: .42, clearcoat: .7, clearcoatRoughness: .28, envMapIntensity: .32 });
+                        : (blackBagM = blackBagM || phys({ color: 0x050506, roughness: .42, clearcoat: .7, clearcoatRoughness: .28, envMapIntensity: .32 }));
       mat._sc = 1;
-      g.add(new R.Mesh(geo, mat));
+      const M4 = (x, y, z, rz, sz) => new R.Matrix4().compose(V(x, y, z), new R.Quaternion().setFromEuler(new R.Euler(0, 0, rz || 0)), V(1, 1, sz || 1));
+      const shell = [[geo, new R.Matrix4()]];
       const knotG = new R.IcosahedronGeometry(.2, 2), kp = knotG.attributes.position;
       for (let i = 0; i < kp.count; i++) { const f = 1 + .25 * Math.sin(kp.getX(i) * 31 + kp.getY(i) * 17 + sd); kp.setXYZ(i, kp.getX(i) * f, kp.getY(i) * f, kp.getZ(i) * f); }
       knotG.computeVertexNormals();
-      const knot = new R.Mesh(knotG, mat); knot.position.y = 2.66; g.add(knot);
-      [-1, 1].forEach(d => { const ear = new R.Mesh(new R.ConeGeometry(.12, .42, 10), mat); ear.position.set(d * .16, 2.84, 0); ear.rotation.z = -d * .7; ear.scale.z = .35; g.add(ear); });
+      shell.push([knotG, M4(0, 2.66, 0)]);
+      [-1, 1].forEach(d => shell.push([new R.ConeGeometry(.12, .42, 10), M4(d * .16, 2.84, 0, -d * .7, .35)]));
+      g.add(new R.Mesh(mergeG(shell), mat));
       if (clear) {
         const cols = [0x5f9e3a, 0x86b94a, 0x3f7a2a, 0xe8892a, 0xd9452b, 0xf2c94c, 0x7a3e8c, 0xb9d36c];
+        const bits = [];
         for (let i = 0; i < 80; i++) {
           const y = .12 + rnd() * 2.0, rr = Math.sqrt(rnd()) * (.95 - Math.max(0, y - 1.6) * .9);
           const a = rnd() * 6.28, sz = .08 + rnd() * .18;
-          const m = new R.Mesh(rnd() > .5 ? new R.BoxGeometry(sz, sz * .35, sz * 1.6) : new R.CylinderGeometry(sz * .5, sz * .5, sz * .4, 8), std(cols[i % cols.length], .55));
-          m.material._sc = 1; m.position.set(Math.cos(a) * rr, y, Math.sin(a) * rr); m.rotation.set(rnd() * 3, rnd() * 3, rnd() * 3); g.add(m);
+          const gq = rnd() > .5 ? new R.BoxGeometry(sz, sz * .35, sz * 1.6) : new R.CylinderGeometry(sz * .5, sz * .5, sz * .4, 8);
+          const mtx = new R.Matrix4().compose(V(Math.cos(a) * rr, y, Math.sin(a) * rr), new R.Quaternion().setFromEuler(new R.Euler(rnd() * 3, rnd() * 3, rnd() * 3)), V(1, 1, 1));
+          bits.push([gq, mtx, new R.Color(cols[i % cols.length])]);
         }
+        const bm = std(0xffffff, .55); bm.vertexColors = true; bm._sc = 1;
+        g.add(new R.Mesh(mergeG(bits, true), bm));
       }
       return g;
     }
@@ -1580,7 +1602,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
     rp(new R.Mesh(new R.CylinderGeometry(.05, .05, 1.25, 16), alu), 0, BH + .7, -.02);
     const scrG = new R.Group(); scrG.position.set(0, BH + 2.0, .05); scrG.rotation.x = -.2; rig.add(scrG);
     scrG.add(new R.Mesh(rounded(2.6, 1.6, .1, .07), dark));
-    const rt = new R.WebGLRenderTarget(1024, 576, { type: R.HalfFloatType });
+    const rt = new R.WebGLRenderTarget(768, 432, { type: R.HalfFloatType }); let feedF = 0;
     const feed = new R.Mesh(new R.PlaneGeometry(2.44, 1.37), new R.MeshBasicMaterial({ map: rt.texture }));
     feed.position.z = .095; scrG.add(feed);
     const [hudT, hud] = tex(1024, 576, () => {});
@@ -1706,7 +1728,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
       if (!o.isMesh || o === ground || o === ao) return;
       const mats = Array.isArray(o.material) ? o.material : [o.material];
       mats.forEach(scanify);
-      const clear = mats.some(m => m.transmission > .5);
+      const clear = mats.some(m => m.userData.clear);
       o.castShadow = !clear; o.receiveShadow = true;
     });
 
@@ -1930,7 +1952,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
         place(h.box, rr, 6, op);
       });
 
-      if (rk > .02 && binO.g.visible) {
+      if (rk > .02 && binO.g.visible && (feedF++ & 1) === 0) {
         drawHud(t, time);
         rig.visible = false;
         scene.background = bgTex; renderer.setRenderTarget(rt); renderer.render(scene, feedCam); renderer.setRenderTarget(null); scene.background = null;
