@@ -435,7 +435,7 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 .sync .zw{box-shadow:inset 0 0 0 1px rgba(143,151,255,.55),0 0 40px rgba(51,64,255,.25);background:rgba(51,64,255,.12)}
 .sync .zw span{opacity:.25;transform:translateX(-8px);transition:opacity .5s,transform .5s}
 .soon.on .sync .zw span{opacity:1;transform:none}
-.soon.on .sync .zw span:nth-of-type(2){transition-delay:.35s}.soon.on .sync .zw span:nth-of-type(3){transition-delay:.7s}.soon.on .sync .zw span:nth-of-type(4){transition-delay:1.05s}
+.soon.on .sync .zw span:nth-of-type(2){transition-delay:.35s}.soon.on .sync .zw span:nth-of-type(3){transition-delay:.7s}.soon.on .sync .zw span:nth-of-type(4){transition-delay:1.05s}.soon.on .sync .zw span:nth-of-type(5){transition-delay:1.4s}.soon.on .sync .zw span:nth-of-type(6){transition-delay:1.75s}
 .sync .pipe2{position:relative;height:2px;margin:0 6px;background:repeating-linear-gradient(90deg,#8f97ff 0 6px,transparent 6px 12px);background-size:24px 2px;animation:dashmv .9s linear infinite}
 .sync .pipe2::after{content:"";position:absolute;right:-2px;top:-4px;border:5px solid transparent;border-left:7px solid #8f97ff;border-right:0}
 @keyframes dashmv{to{background-position:24px 0}}
@@ -829,19 +829,21 @@ addEventListener("DOMContentLoaded", () => { const el = document.getElementById(
       <div>
         <span class="tag"><i></i>Coming soon</span>
         <h3>Your METRO orders, <em>in automatically.</em></h3>
-        <p>Already buying from METRO or Makro? Connect your account once and every order, product and price flows straight into Zero‑Waste Kitchen. No typing in deliveries, no building a product list: the AI starts from what you really buy.</p>
+        <p>Already buying from METRO or Makro? Connect your account once and every order flows straight into Zero‑Waste Kitchen, with far more detail than a delivery note: products, prices, expiry dates, batches. No typing in deliveries, no building a product list: the AI starts from what you really buy.</p>
         <ul>
           <li><b>✓</b>Every past and new order, line by line</li>
           <li><b>✓</b>Your full product list with pack sizes</li>
           <li><b>✓</b>The prices you actually pay, kept up to date</li>
+          <li><b>✓</b>Use‑by and best‑before dates for every delivery, so you use what expires first</li>
+          <li><b>✓</b>Batch numbers and origin, ready for recalls and checks</li>
           <li><b>✓</b>Next week’s order drafted in the same pack sizes, ready to send back</li>
         </ul>
         <small>Planned integration. Not affiliated with or endorsed by METRO AG.</small>
       </div>
       <div class="sync" aria-hidden="true">
-        <div class="side"><b>METRO / Makro account</b><span>orders <em>48</em></span><span>products <em>212</em></span><span>pack sizes <em>212</em></span><span>prices <em>live</em></span></div>
+        <div class="side"><b>METRO / Makro account</b><span>orders <em>48</em></span><span>products <em>212</em></span><span>pack sizes <em>212</em></span><span>prices <em>live</em></span><span>use‑by dates <em>1,064</em></span><span>batch &amp; origin <em>✓</em></span></div>
         <div class="pipe2"></div>
-        <div class="side zw"><b>Zero‑Waste Kitchen</b><span>orders imported <em>✓</em></span><span>products matched <em>✓</em></span><span>bin scans linked <em>✓</em></span><span>next order drafted <em>✓</em></span></div>
+        <div class="side zw"><b>Zero‑Waste Kitchen</b><span>orders imported <em>✓</em></span><span>products matched <em>✓</em></span><span>bin scans linked <em>✓</em></span><span>expiry alerts on <em>✓</em></span><span>use‑first list ready <em>✓</em></span><span>next order drafted <em>✓</em></span></div>
       </div>
     </div>
   </section>
