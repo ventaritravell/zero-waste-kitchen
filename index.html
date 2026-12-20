@@ -312,6 +312,33 @@ header.solid{background:color-mix(in srgb,var(--bg) 82%,transparent);backdrop-fi
 
 /* order editor */
 .send{padding-block:clamp(60px,8vw,120px)}
+.compost{padding-top:0}
+.cbox{position:relative;isolation:isolate;overflow:hidden;border-radius:24px;padding:24px 26px;color:#ecfff2;font-family:var(--mono);font-size:13px;background:radial-gradient(120% 90% at 100% 0%,rgba(80,200,120,.3),transparent 60%),linear-gradient(160deg,#10231a,#0c1510 70%);border:1px solid rgba(140,230,170,.45);box-shadow:0 2px 4px rgba(10,40,20,.08),0 18px 40px -10px rgba(10,40,20,.3),0 50px 100px -30px rgba(10,60,30,.45),inset 0 1px 0 rgba(255,255,255,.12)}
+.cbox .hd{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;margin-bottom:16px;border-bottom:1px solid rgba(140,230,170,.25);color:#cfeedd}
+.cbox .hd em{font-style:normal;color:#7ee2a0}
+.cbox .cbig{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.cbox .cbig b{font:400 clamp(54px,6vw,92px)/.95 var(--sans);letter-spacing:-.045em;color:#fff;font-variant-numeric:tabular-nums;text-shadow:0 0 24px rgba(126,226,160,.45)}
+.cbox .cbig span{font:500 clamp(20px,2vw,26px)/1 var(--sans);color:#7ee2a0}
+.cbox .csub{color:#a9cdb8;margin:8px 0 18px}
+.cbox .rows{display:grid;gap:7px;margin-bottom:18px}
+.cbox .rows div{display:grid;grid-template-columns:minmax(0,1fr) minmax(80px,180px) 64px;gap:12px;align-items:center;color:#d6efe0}
+.cbox .rows i{display:block;height:8px;border-radius:9px;background:rgba(255,255,255,.08);overflow:hidden}
+.cbox .rows i u{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#3fae66,#9ff0b9);transition:width 1.2s cubic-bezier(.2,.7,.2,1)}
+.cbox .rows output{text-align:right;color:#fff;font-variant-numeric:tabular-nums}
+.cbox .gd{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:14px;align-items:center;padding:14px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid rgba(140,230,170,.25)}
+.cbox .gd .ic{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:rgba(126,226,160,.16)}
+.cbox .gd b{display:block;font:600 15px/1.2 var(--sans);color:#fff}
+.cbox .gd small{display:block;color:#a9cdb8;margin-top:3px}
+.cbox .gd button{border:0;border-radius:999px;padding:11px 16px;font:600 13px/1 var(--sans);color:#06210f;background:#7ee2a0;cursor:pointer;box-shadow:0 8px 22px rgba(126,226,160,.35);transition:background .3s,transform .15s}
+.cbox .gd button:hover{transform:translateY(-1px)}
+.cbox .gd button:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.cbox .gd button.ok{background:#fff;color:#0c3a1d}
+.cbox .ft{margin-top:14px;font-size:11px;color:#7f9e8b}
+.flow4{list-style:none;margin:22px 0 0;padding:0;display:grid;gap:10px}
+.flow4 li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;align-items:center;background:var(--card);border-radius:16px;padding:12px 16px;box-shadow:0 0 0 1px var(--line)}
+.flow4 li span{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:19px;background:#e6f6ec}
+.flow4 b{display:block;font-weight:500}.flow4 small{color:#5d6068}
+@media(max-width:560px){.cbox{padding:18px 16px}.cbox .rows div{grid-template-columns:minmax(0,1fr) 44px 56px}.cbox .gd{grid-template-columns:40px minmax(0,1fr)}.cbox .gd button{grid-column:1/-1}}
 .sendgrid{display:grid;grid-template-columns:minmax(0,.75fr) minmax(0,1.25fr);gap:clamp(28px,5vw,72px);align-items:start}
 .sendtxt p{font-size:19px;line-height:1.45}
 .flow3{list-style:none;margin:28px 0;padding:0;display:grid;gap:10px}
@@ -530,6 +557,18 @@ addEventListener("DOMContentLoaded", () => { /* the pile counter: how many resta
 <script>
 addEventListener("DOMContentLoaded", () => { const el = document.getElementById("soon"); if (!el) return;
   const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { el.classList.add("on"); io.disconnect(); } }), { threshold: .4 }); io.observe(el); });
+</script>
+<script>
+addEventListener("DOMContentLoaded", () => { const box = document.getElementById("cbox"); if (!box) return;
+  const kg = document.getElementById("cKg"), outs = [...box.querySelectorAll(".rows output")], bars = [...box.querySelectorAll(".rows u")], btn = document.getElementById("cGive");
+  const still = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const run = () => { bars.forEach(u => u.style.width = u.dataset.w + "%");
+    if (still) { kg.textContent = "12.4"; outs.forEach(o => o.textContent = (+o.dataset.v).toFixed(1) + " kg"); return; }
+    const t0 = performance.now(); const st = now => { const k = Math.min(1, (now - t0) / 1600), e = 1 - (1 - k) ** 3;
+      kg.textContent = (12.4 * e).toFixed(1); outs.forEach(o => o.textContent = (+o.dataset.v * e).toFixed(1) + " kg"); if (k < 1) requestAnimationFrame(st); }; requestAnimationFrame(st); };
+  const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { run(); io.disconnect(); } }), { threshold: .45 }); io.observe(box);
+  btn.addEventListener("click", () => { const on = btn.classList.toggle("ok"); btn.textContent = on ? "Pickup booked · Thu 10:00 ✓" : "Give it to the garden →"; });
+});
 </script>
 <a class="skip" href="#impact">Skip the scroll story</a>
 <header>
@@ -822,6 +861,33 @@ addEventListener("DOMContentLoaded", () => { const el = document.getElementById(
         </div>
         </div>
         <p class="demo">Sample kitchen, supplier and prices. This demo sends nothing.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="send g compost" id="compost">
+    <div class="sendgrid">
+      <div class="sendtxt">
+        <h3 data-s2>What can’t be eaten feeds a garden.</h3>
+        <p>Some scraps can never be avoided: peels, cores, coffee grounds, eggshells. The bin cam knows which throws are those, and weighs every one. By Friday the AI tells you how many kilos of compost the kitchen has made, and offers it to a vegetable garden nearby.</p>
+        <ul class="flow4">
+          <li><span>📷</span><div><b>The camera tells scraps from waste</b><small>a banana peel is compost, a whole banana is a mistake</small></div></li>
+          <li><span>⚖️</span><div><b>Every scrap is weighed</b><small>kilos per type, added up all week</small></div></li>
+          <li><span>🌱</span><div><b>A garden nearby picks it up</b><small>one tap books the collection</small></div></li>
+        </ul>
+      </div>
+      <div class="cbox" id="cbox">
+        <div class="hd"><span>zwk-vision · compost this week</span><em>● ready</em></div>
+        <div class="cbig"><b id="cKg">0.0</b><span>kg of compost</span></div>
+        <div class="csub">from 186 unavoidable scraps · Mon–Fri · 0 kg sent to landfill</div>
+        <div class="rows">
+          <div><span>coffee grounds</span><i><u data-w="100"></u></i><output data-v="4.6">0.0 kg</output></div>
+          <div><span>veg trimmings</span><i><u data-w="74"></u></i><output data-v="3.4">0.0 kg</output></div>
+          <div><span>banana peels</span><i><u data-w="67"></u></i><output data-v="3.1">0.0 kg</output></div>
+          <div><span>eggshells</span><i><u data-w="28"></u></i><output data-v="1.3">0.0 kg</output></div>
+        </div>
+        <div class="gd"><div class="ic" aria-hidden="true">🥕</div><div><b>Community vegetable garden · 1.2 km</b><small>takes compost on Thursdays · needs ~10 kg</small></div><button type="button" id="cGive">Give it to the garden →</button></div>
+        <div class="ft">Sample kitchen and garden. This demo books nothing. That’s ~645 kg a year that grows food instead of rotting in landfill.</div>
       </div>
     </div>
   </section>
@@ -2516,7 +2582,7 @@ addEventListener("DOMContentLoaded", () => { const el = document.getElementById(
     const max = document.documentElement.scrollHeight - vh;
     const c = [[0, 0], [top + h, 7], [top + h * 2, 14], [top + h * 3, 21], [top + h * 4, 28], [top + h * 4.6, 35],
       [top + h * 5, 42], [top + h * 6, 50], [top + h * 7, 58], [top + h * 8, 66], [top + h * 9, 73], [top + h * 9 + ex * .9, 84],
-      [sec("impact"), 88], [sec("how"), 100], [sec("order"), 114], [sec("demo"), 124], [max, 131]];
+      [sec("impact"), 88], [sec("how"), 100], [sec("order"), 112], [sec("compost"), 119], [sec("demo"), 125], [max, 131]];
     return c.filter(p => p[0] != null).map(p => [Math.min(max, p[0]), p[1]]).sort((p, q) => p[0] - q[0]);
   };
   let cues = [], cueH = 0;
