@@ -1016,6 +1016,9 @@ addEventListener("DOMContentLoaded", () => { const el = document.getElementById(
     if (wl >= 0) { const left = 1.05 * (1 - wl); money.textContent = left < .005 ? "0 t" : left.toFixed(2) + "B t"; money.classList.toggle("up", wl > .97); }
     else { money.textContent = (v < 0 ? "–$" : "+$") + Math.abs(v).toFixed(2); money.classList.toggle("up", v >= 0); }
     { const sk = skyEl || (skyEl = $("sky")), so = wl > 0 ? +smooth(.55, .95, wl).toFixed(3) : 0; if (sk && sk._o !== so) { sk._o = so; sk.style.opacity = so; frameD.classList.toggle("skyon", so > .3); } }
+    { const cen = innerWidth > 820 && wl > 0 && step === N - 1 ? +smooth(.3, .7, wl).toFixed(3) : 0, a9 = arts[N - 1];
+      if (a9._c !== cen) { a9._c = cen; a9.style.opacity = cen ? 1 - cen : ""; logEl.style.visibility = cen > .98 ? "hidden" : ""; }
+    }
     if (moneyL) moneyL.textContent = wl >= 0 ? "food wasted per year" : "value of these bananas";
     { /* keep the big number right above the story text, not stranded at the top of a tall screen */
       const wEl = moneyL && moneyL.parentNode, art = arts[step];
@@ -1029,7 +1032,7 @@ addEventListener("DOMContentLoaded", () => { const el = document.getElementById(
     prog.style.width = (t / (N - 1) * 100) + "%";
     const pv = clamp(1 - (Math.abs(t - 2) - .3) * 5, 0, 1), pk = clamp((t - 1.5) / .5, 0, 1);
     pipe.style.opacity = pv; pipe.classList.toggle("live", pv > .5);
-    logEl.style.opacity = innerWidth > 820 ? 1 - pv : 1;
+    logEl.style.opacity = innerWidth > 820 ? (1 - pv) * (1 - (arts[N - 1]._c || 0)) : 1;
     const lite = 1 - smooth(.3, .7, t);
     liteV = lite; { const zm = smooth(.5, .85, t) * (1 - smooth(1.2, 1.55, t)); $("scrim").style.opacity = zm; document.querySelector(".worth").style.opacity = innerWidth <= 820 ? 1 - zm : ""; } cream.style.opacity = lite; callout.style.opacity = lite; callout.classList.toggle("live", lite > .5); frameD.classList.toggle("lite", lite > .5);
     pipeEls.forEach(e => e.classList.toggle("on", pk >= +e.dataset.at));
@@ -2183,7 +2186,9 @@ addEventListener("DOMContentLoaded", () => { const el = document.getElementById(
     let curT = 0;
     function zone() {
       const fr = frameEl.getBoundingClientRect(), lg = document.querySelector(".log").getBoundingClientRect(), wo = document.querySelector(".worth").getBoundingClientRect();
-      if (wide) return { x0: W * .43, x1: W - 30, y0: 120, y1: lerp(lg.top - fr.top - 40, H - 34, 1 - smooth(.3, .7, curT)) };
+      if (wide) { const c = curT > 8.5 ? smooth(.3, .75, pileS) : 0;          /* the shrinking mountain slides to the centre and becomes the whole picture */
+        const ip = document.getElementById("zimp"), ib = ip ? ip.getBoundingClientRect().bottom - fr.top + 24 : 260;
+        return { x0: lerp(W * .43, W * .2, c), x1: lerp(W - 30, W * .86, c), y0: lerp(120, Math.max(150, ib), c), y1: lerp(lerp(lg.top - fr.top - 40, H - 34, 1 - smooth(.3, .7, curT)), H - 40, c) }; }
       const pz = 1 - smooth(.3, .7, curT), cp = document.querySelector(".copy").getBoundingClientRect(), co = document.getElementById("callout");
       return { x0: 18, x1: W - 18, y0: lerp(wo.bottom - fr.top + 44, 64 + co.offsetHeight - 30, pz), y1: lerp(lg.top - fr.top - 18, cp.top - fr.top - 14, pz) };
     }
