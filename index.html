@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Zero-Waste Kitchen rewind</title>
-<meta name="claude:search" content="A techy, realistic 3D scrolling website for Zero-Waste Kitchen, an AI bin camera for restaurants that logs wasted food, prices it, predicts demand and trims the next supplier order. In a dark studio camera frame, a scan beam sweeps across a rotten banana bunch on a pile of mouldy food while an AI log types itself; next a small tablet clipped to the rim of a tall brushed-steel kitchen bin lined with a black bag, with a USB webcam on top, shows a live feed of the bin, detects each item and totals tonight's loss, then the data flows with sales history into an AI model that forecasts demand and redrafts the supplier order; scrolling then rewinds time through the fresh batch, a blender, a smoothie, a café table and a POS till, turning a $4 loss into $11. Includes a world-impact section with UNEP food waste data, a live global waste ticker and a calculator of food and CO2 saved as more restaurants adopt it. Ends with an interactive supplier order editor with plus and minus steppers and a one-tap send button.">
+<title>Zero-Waste Kitchen · less food waste in school kitchens</title>
+<meta name="claude:search" content="A techy, realistic 3D scrolling website for Zero-Waste Kitchen, an AI bin camera for school kitchens (and restaurants) that logs wasted food, prices it, predicts demand and trims the next supplier order. In a dark studio camera frame, a scan beam sweeps across a rotten banana bunch on a pile of mouldy food while an AI log types itself; next a small tablet clipped to the rim of a tall brushed-steel kitchen bin lined with a black bag, with a USB webcam on top, shows a live feed of the bin, detects each item and totals tonight's loss, then the data flows with sales history into an AI model that forecasts demand and redrafts the supplier order; scrolling then rewinds time through the fresh batch, a blender, a smoothie, a café table and a POS till, turning a $4 loss into $11. Includes a world-impact section with UNEP food waste data, a live global waste ticker and a calculator of food and CO2 saved as more restaurants adopt it. Ends with an interactive supplier order editor with plus and minus steppers and a one-tap send button.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -549,7 +549,7 @@ footer{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;paddin
 </head>
 <body>
 <script>
-addEventListener("DOMContentLoaded", () => { /* the pile counter: how many restaurants it takes, and what they save */
+addEventListener("DOMContentLoaded", () => { /* the pile counter: how many school kitchens it takes, and what they save */
   const box = document.getElementById("zimp"), el = k => document.getElementById(k);
   const fmt = (v, u) => v >= 1e9 ? (v / 1e9).toFixed(v < 1e10 ? 2 : 1) + "B" + u : v >= 1e6 ? (v / 1e6).toFixed(v < 1e7 ? 2 : 1) + "M" + u : v >= 1e4 ? Math.round(v / 1e3) + "k" + u : Math.round(v).toLocaleString("en-US") + u;
   let last = -1, on = false;
@@ -559,7 +559,7 @@ addEventListener("DOMContentLoaded", () => { /* the pile counter: how many resta
     if (show !== on) { on = show; box.classList.toggle("on", on); }
     const q = Math.round(p * 400) / 400;
     if (on && q !== last) { last = q;
-      const n = Math.round(1000 * Math.pow(1000, q) / (q < .5 ? 10 : 1000)) * (q < .5 ? 10 : 1000);  /* 1,000 → 1,000,000 restaurants, rounded nicely */
+      const n = Math.round(1000 * Math.pow(1000, q) / (q < .5 ? 10 : 1000)) * (q < .5 ? 10 : 1000);  /* 1,000 → 1,000,000 school kitchens, rounded nicely */
       const t = n * .66, usd = t * 1000 * 7.76, co2 = t * 2.5;
       el("ziN").textContent = n.toLocaleString("en-US");
       el("ziF").textContent = fmt(t, " t"); el("ziM").textContent = "$" + fmt(usd, ""); el("ziC").textContent = fmt(co2, " t"); el("ziK").textContent = fmt(co2 / 4.6, "");
@@ -575,7 +575,7 @@ addEventListener("DOMContentLoaded", () => { const el = document.getElementById(
 <script>
 addEventListener("DOMContentLoaded", () => { const box = document.getElementById("cbox"); if (!box || !document.getElementById("cW1")) return;
   const W = { 1: { food: 19.2, sc: [4.6, 3.4, 3.1, 1.3], msg: "The AI is still learning, so 19.2 kg of food went unused. None of it is thrown away: it all becomes compost." },
-             12: { food: 0, sc: [4.6, 3.4, 3.1, 1.3], msg: "No food left over. Only the scraps every kitchen makes, and they still go to the garden." } };
+             12: { food: 0, sc: [4.6, 3.4, 3.1, 1.3], msg: "No food left over. Only the scraps every school kitchen makes, and they still go to the school garden." } };
   const $c = id => document.getElementById(id), kg = $c("cKg"), btn = $c("cGive"), tabs = { 1: $c("cW1"), 12: $c("cW12") };
   const outs = [...box.querySelectorAll(".rows output")], bars = [...box.querySelectorAll(".rows u")], still = matchMedia("(prefers-reduced-motion: reduce)").matches;
   let cur = { food: 0, sc: [0, 0, 0, 0] }, wk = 1, touched = false, raf = 0;
@@ -620,7 +620,7 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
   <section class="story" id="story">
     <div class="sticky">
       <div class="frame" id="frame">
-        <div class="zimp" id="zimp" aria-live="off"><p>With just <b id="ziN">1,000</b> restaurants doing this, every year we keep:</p><ul><li><b id="ziF">660 t</b>food out of landfill</li><li><b id="ziM">$5.1M</b>saved on orders</li><li><b id="ziC">1,650 t</b>CO₂e not emitted</li><li><b id="ziK">359</b>cars off the road</li></ul><small>Per restaurant: 660 kg less waste a year (our sample kitchen, –31%) · $7.76/kg · 2.5 kg CO₂e/kg (FAO) · 4.6 t CO₂e per car (US EPA)</small></div>
+        <div class="zimp" id="zimp" aria-live="off"><p>With just <b id="ziN">1,000</b> school kitchens doing this, every year we keep:</p><ul><li><b id="ziF">660 t</b>food out of landfill</li><li><b id="ziM">$5.1M</b>back in meal budgets</li><li><b id="ziC">1,650 t</b>CO₂e not emitted</li><li><b id="ziK">359</b>cars off the road</li></ul><small>Per school kitchen: 660 kg less waste a year (our sample kitchen, –31%) · $7.76/kg · 2.5 kg CO₂e/kg (FAO) · 4.6 t CO₂e per car (US EPA)</small></div>
         <div class="cream" id="cream" aria-hidden="true"></div>
         <div class="sky" id="sky" aria-hidden="true"><i></i></div><canvas id="gl" aria-hidden="true"></canvas><p class="glmsg" role="status">3D is switched off in this browser. Restart the browser, or turn on hardware acceleration in its settings, then reload.</p><div class="shockF" id="shockF" aria-hidden="true"></div>
         <div class="vign"></div>
@@ -636,9 +636,9 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
             <path data-at=".05" d="M32 16.7C39 16.7 38 50 44 50"/><path data-at=".2" d="M32 50H44"/><path data-at=".35" d="M32 83.3C39 83.3 38 50 44 50"/>
             <path data-at=".6" d="M44 50C51 50 50 22 56 22"/><path data-at=".75" d="M44 50C51 50 50 66 56 66"/>
           </svg>
-          <div class="pin gl" data-at=".05" style="--ry:14deg;--d:0s"><small>BIN CAM · TONIGHT</small><b class="num neg">–$7.50</b><span>5 items · 2.05 kg</span></div>
+          <div class="pin gl" data-at=".05" style="--ry:14deg;--d:0s"><small>BIN CAM · TODAY</small><b class="num neg">–$7.50</b><span>5 items · 2.05 kg</span></div>
           <div class="pin gl" data-at=".2" style="--ry:14deg;--d:-1.6s"><small>HISTORY</small><b class="num">12 wk</b><svg class="spark" viewBox="0 0 120 24" aria-hidden="true"><path d="M0 18L10 14L20 16L30 9L40 12L50 6L60 10L70 7L80 13L90 8L100 11L110 5L120 9"/></svg></div>
-          <div class="pin gl" data-at=".35" style="--ry:14deg;--d:-3.2s"><small>SALES · POS</small><b class="num">−18%</b><span>fewer covers Saturday</span></div>
+          <div class="pin gl" data-at=".35" style="--ry:14deg;--d:-3.2s"><small>MEALS SERVED</small><b class="num">−18%</b><span>fewer students Wednesday</span></div>
           <div class="core" data-at=".45"><div><small>AI FORECAST</small><b>41</b><span>bananas needed</span></div></div>
           <div class="outs">
             <div class="pout gl dk" data-at=".6" style="--ry:-12deg;--d:-.8s"><small>BANANAS · NEXT 7 DAYS</small>
@@ -651,41 +651,41 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
               <a class="olink" href="#order" data-at=".9">Review &amp; send ↓</a></div>
           </div>
         </div>
-        <div class="rec" aria-hidden="true"><b><i class="dot"></i>REC</b><span>BIN_CAM_02</span><span id="clock">MON 23:48:12</span><span id="mode">● LIVE</span></div>
+        <div class="rec" aria-hidden="true"><b><i class="dot"></i>REC</b><span>BIN_CAM_02</span><span id="clock">FRI 15:48:12</span><span id="mode">● LIVE</span></div>
         <div class="worth" aria-hidden="true"><small>value of these bananas</small><b id="money">–$4.00</b></div>
 
         <div class="dock">
           <div class="copy">
             <article class="on poster"><time>The problem</time>
               <h1>Food is the largest <mark>single contributor</mark> to landfills.</h1>
-              <p>Food waste is a massive climate, resource and hunger issue. Roughly a fifth to a third of the food produced globally is lost or wasted each year, driving about <b>8–10% of global greenhouse gas emissions</b>. Scroll to see what one kitchen can do.</p></article>
-            <article><time>Mon 23:48 · the bin cam</time>
+              <p>Food waste is a massive climate, resource and hunger issue. Roughly a fifth to a third of the food produced globally is lost or wasted each year, driving about <b>8–10% of global greenhouse gas emissions</b>. School kitchens throw away a lot of it, and every tray in the bin is money a school meal budget can't spend on children. Scroll to see what one school kitchen can do.</p></article>
+            <article><time>Fri 15:48 · after lunch · the bin cam</time>
               <h2 data-s>A webcam and a tablet, clipped to the bin.</h2>
-              <p>Clip it to the bin you already have. The webcam scans every throw as it lands: what it is, how much, how ripe and what it cost. The tablet shows the kitchen tonight's bill in real time: these bananas alone just cost you <span class="neg">–$4.00</span>.</p></article>
-            <article><time>Mon 23:49 · into the model</time>
-              <h2 data-s>Tonight's bin becomes Monday's order.</h2>
-              <p>Every scan joins 12 weeks of bins, deliveries and sales. The AI forecasts what you'll really use and redrafts the supplier order, ready for you to tweak and send. Now rewind: where did this bunch go wrong?</p></article>
-            <article><time>Mon 09:00 · forgotten in the walk‑in</time>
+              <p>Clip it to the bin you already have. The webcam scans every throw as it lands: what it is, how much, how ripe and what it cost. The tablet shows the school kitchen today's bill in real time: these bananas alone just cost you <span class="neg">–$4.00</span>.</p></article>
+            <article><time>Fri 15:49 · into the model</time>
+              <h2 data-s>Today's bin becomes Monday's order.</h2>
+              <p>Every scan joins 12 weeks of bins, deliveries, meals served and the school calendar. The AI forecasts what you'll really use and redrafts the supplier order, ready for you to tweak and send. Now rewind: where did this bunch go wrong?</p></article>
+            <article><time>Fri 09:00 · forgotten in the walk‑in</time>
               <h2 data-s>It went brown on a shelf.</h2>
-              <p>Saturday was slower than the order assumed. A spare bunch sat behind the walk‑in door going soft, and nobody wrote it down. The camera does, every time.</p></article>
-            <article><time>Sat 06:30 · the banana batch</time>
+              <p>A school trip took a whole year group out on Wednesday, so fewer children ate than the order assumed. A spare bunch sat behind the walk‑in door going soft, and nobody wrote it down. The camera does, every time.</p></article>
+            <article><time>Wed 06:30 · the banana batch</time>
               <h2 data-s>Back in the batch, it was perfect.</h2>
               <p>The delivery decided its fate. Zero‑Waste Kitchen compares last week's deliveries with last week's bin and trims this order before it's placed.</p></article>
-            <article><time>Sat 10:12 · into the blender</time>
+            <article><time>Wed 10:12 · break time · into the blender</time>
               <h2 data-s>Used at its best, not its last.</h2>
               <p>With the right amount on the shelf, fruit moves while it's fresh. Two ripe bananas, oat milk, ice.</p></article>
-            <article><time>Sat 10:14 · into the cup</time>
+            <article><time>Wed 10:14 · into the cup</time>
               <h2 data-s>Two banana smoothies.</h2>
               <p>The same fruit that ended up in the bin, poured into cups instead.</p></article>
-            <article><time>Sat 10:15 · table 7</time>
-              <h2 data-s>Someone actually enjoyed it.</h2>
-              <p>Two smoothies served to table 7, nothing left in the cups. Every order the camera trims is one less tray that never meets a customer.</p></article>
-            <article><time>Sat 10:16 · at the till</time>
-              <h2 data-s>From –$4 in the bin to +$11 at the till.</h2>
-              <p>Two smoothies at $5.50 each: <span class="pos">+$11.00</span> from fruit that would have been thrown away. A $15 swing from one bunch.</p></article>
-            <article><time>And after that · every kitchen</time>
+            <article><time>Wed 10:15 · table 7</time>
+              <h2 data-s>Two students actually enjoyed it.</h2>
+              <p>Two smoothies served at table 7 in the school cafeteria, nothing left in the cups. Every order the camera trims is one less tray that never reaches a child.</p></article>
+            <article><time>Wed 10:16 · at the school café</time>
+              <h2 data-s>From –$4 in the bin to +$5 for the school.</h2>
+              <p>Two smoothies at $2.50 each: <span class="pos">+$5.00</span> from fruit that would have been thrown away. A $9 swing from one bunch, back in the school meal budget. A restaurant does the same at its till.</p></article>
+            <article><time>And after that · every school kitchen</time>
               <h2 data-s>Now shrink the mountain.</h2>
-              <p>This is one year of wasted food: <b>1.05 billion tonnes</b>. Restaurants and canteens bin <b>290 million tonnes</b> of it, 28%: the first slice a bin cam takes out. Every kitchen that measures its waste stops over‑ordering. Keep scrolling and watch the pile go.</p></article>
+              <p>This is one year of wasted food: <b>1.05 billion tonnes</b>. School canteens, restaurants and cafés bin <b>290 million tonnes</b> of it, 28%: the first slice a bin cam takes out. Every school kitchen that measures its waste stops over‑ordering. Keep scrolling and watch the pile go.</p></article>
           </div>
           <div class="log" aria-label="AI analysis log">
             <div class="hd"><b>zwk‑vision</b><span id="logstep">frame 0001</span></div>
@@ -721,10 +721,11 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
       <h3>Where it's wasted</h3>
       <div class="bar" role="img" aria-label="Households 60 percent, food service 28 percent, retail 12 percent">
         <i style="--w:60%"><span>Homes · 60%</span></i>
-        <i class="us" style="--w:28%"><span>Restaurants · 28%</span></i>
+        <i class="us" style="--w:28%"><span>Kitchens · 28%</span></i>
         <i style="--w:12%"><span>Shops 12%</span></i>
       </div>
-      <p class="usnote"><b>~290 million tonnes a year</b> are wasted by restaurants, canteens and cafés. That's the part Zero‑Waste Kitchen goes after, one bin at a time.</p>
+      <p class="usnote"><b>~290 million tonnes a year</b> are wasted by school canteens, restaurants and cafés. That's the part Zero‑Waste Kitchen goes after, one bin at a time, starting with school kitchens.</p>
+      <p class="usnote"><b>Why school kitchens first.</b> School kitchens waste a lot of food, and children pay for it: every euro in the bin is a euro a tight meal budget can't spend on their food. Less waste also means less methane and fewer delivery trucks near schools, and the scraps become compost for the school garden, where students can grow vegetables. Restaurants and cafés use exactly the same bin cam.</p>
     </div>
 
     <div class="chain">
@@ -741,8 +742,8 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
 
     <div class="calc">
       <div class="ctxt">
-        <h3>Now imagine every kitchen did it</h3>
-        <label for="nrest">Restaurants using Zero‑Waste Kitchen: <output id="nout">100</output></label>
+        <h3>Now imagine every school kitchen did it</h3>
+        <label for="nrest">School kitchens using Zero‑Waste Kitchen: <output id="nout">100</output></label>
         <input id="nrest" type="range" min="0" max="100" value="33" aria-describedby="calcnote">
         <div class="ticks"><span>1</span><span>100</span><span>10,000</span><span>1 million</span></div>
       </div>
@@ -750,9 +751,9 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
         <div><b id="rkg">0</b><span>tonnes of food not wasted per year</span></div>
         <div><b id="rco">0</b><span>tonnes of CO₂e avoided per year</span></div>
         <div><b id="rcar">0</b><span>cars' yearly emissions avoided</span></div>
-        <div><b id="rusd">0</b><span>kept in restaurants' pockets per year</span></div>
+        <div><b id="rusd">0</b><span>kept in school meal budgets per year</span></div>
       </div>
-      <p class="demo" id="calcnote">Estimate. Uses our sample kitchen: 41 kg wasted a week, cut by 31% ≈ 660 kg a year per restaurant; ~2.5 kg CO₂e per kg of food wasted (FAO); ~4.6 t CO₂e per car a year (US EPA); $7.76 per kg at wholesale.</p>
+      <p class="demo" id="calcnote">Estimate. Uses our sample kitchen: 41 kg wasted a week, cut by 31% ≈ 660 kg a year per school kitchen; ~2.5 kg CO₂e per kg of food wasted (FAO); ~4.6 t CO₂e per car a year (US EPA); $7.76 per kg at wholesale.</p>
     </div>
 
     <p class="src">Sources: UNEP Food Waste Index Report 2024, 2022 data (1.05 bn t, 19% of food available to consumers, 60/28/12 split, 1 bn household meals a day, 783 m hungry); IPCC via UNEP (8–10% of emissions, food loss and waste); UN Climate Change 2024 (~$1 trillion a year); FAO Food Wastage Footprint (third‑largest emitter, ~2.5 kg CO₂e per kg); IPCC AR6 (methane); US EPA (4.6 t CO₂ per car a year). UN goal SDG 12.3: halve food waste by 2030.</p>
@@ -777,7 +778,7 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
 &gt; drafting supplier orders… 5 lines adjusted ✓</pre>
       </div>
       <div>
-        <p>A webcam over the kitchen bin is all the hardware there is. A vision model identifies every throw, weighs it and prices it at your wholesale cost. Seven days of deliveries against seven days of waste tell it what you'll really use, and next week's order is drafted to match it before it's sent: less where you waste, more where you run out.</p>
+        <p>A webcam over the school kitchen bin is all the hardware there is. A vision model identifies every throw, weighs it and prices it at your wholesale cost. Seven days of deliveries against seven days of waste tell it what you'll really use, and next week's order is drafted to match it before it's sent: less where you waste, more where you run out. It works the same way in a restaurant or café kitchen.</p>
         <div class="btnrow"><a class="pill dark" href="#order">Adjust an order <i></i></a><a class="pill" href="https://zerowaste-beta.vercel.app">Try the live app</a></div>
       </div>
     </div>
@@ -879,18 +880,18 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
         <div class="appb" id="appb" inert>
           <div class="dpx" id="dpx" aria-label="Data behind the order">
           <div class="dph"><span>Data behind this order <em class="dplive">● live</em></span><button class="pill sm lt" id="flipB" type="button">← Back to the order</button></div>
-          <div class="dpn"><b id="dpBig">2,418</b><small id="dpUnit">data points · this kitchen · 1 week</small></div>
+          <div class="dpn"><b id="dpBig">2,418</b><small id="dpUnit">data points · this school kitchen · 1 week</small></div>
           <div class="dprows">
             <div><span>bin scans (camera)</span><output data-v="1904">1,904</output></div>
             <div><span>delivery lines</span><output data-v="182">182</output></div>
             <div><span>supplier prices</span><output data-v="332">332</output></div>
           </div>
           <ol class="dpsc">
-            <li data-v="2418"><span>1 kitchen · 1 week</span><b>2,418</b></li>
+            <li data-v="2418"><span>1 school kitchen · 1 week</span><b>2,418</b></li>
             <li data-v="125736"><span>× 52 weeks</span><b>125,736</b></li>
-            <li data-v="125736000"><span>× 1,000 kitchens</span><b>125.7 million</b></li>
+            <li data-v="125736000"><span>× 1,000 school kitchens</span><b>125.7 million</b></li>
           </ol>
-          <small class="dpnote">Every AI pick is checked against all of it. Yearly and 1,000-kitchen figures are a projection from one sample kitchen.</small>
+          <small class="dpnote">Every AI pick is checked against all of it. Yearly and 1,000-school figures are a projection from one sample school kitchen.</small>
           <div hidden><b id="bTot">2,418 data points</b></div>
         </div>
           <div class="bk" hidden><span>item · waste, last 8 weeks</span><span>evidence</span><span>AI pick</span></div>
@@ -898,7 +899,7 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
           
         </div>
         </div>
-        <p class="demo">Sample kitchen, supplier and prices. This demo sends nothing.</p>
+        <p class="demo">Sample school kitchen, supplier and prices. This demo sends nothing.</p>
       </div>
     </div>
   </section>
@@ -907,9 +908,9 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
     <div class="sendgrid">
       <div class="sendtxt">
         <h3 data-s2>No food wasted. Scraps feed a garden.</h3>
-        <p>Our goal is simple: no good food in the bin. Scraps are different. Peels, cores, coffee grounds and eggshells will always be there, so they never go to landfill either: the bin cam weighs them, and the AI turns them into compost for a vegetable garden nearby.</p>
+        <p>Our goal is simple: no good food in the bin. Scraps are different. Peels, cores, coffee grounds and eggshells will always be there, so they never go to landfill either: the bin cam weighs them, and the AI turns them into compost for the school garden or a community garden nearby.</p>
         <ol class="phase">
-          <li><span>1</span><div><b>While the AI learns your kitchen</b><small>The first weeks it is still collecting data, so some food may still go unused. That food doesn’t get thrown out: it’s composted and given away.</small></div></li>
+          <li><span>1</span><div><b>While the AI learns your school kitchen</b><small>The first weeks it is still collecting data, so some food may still go unused. That food doesn’t get thrown out: it’s composted and given away.</small></div></li>
           <li><span>2</span><div><b>Once it predicts well</b><small>Orders match what you really use, so no food is left over. Only real scraps remain, and they keep going to the garden as compost.</small></div></li>
         </ol>
       </div>
@@ -930,20 +931,20 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
           <div><span>eggshells</span><i><u data-k="3"></u></i><output data-k="3">0.0 kg</output></div>
         </div>
         <p class="cmsg" id="cMsg" aria-live="polite"></p>
-        <div class="gd"><div class="ic" aria-hidden="true">🥕</div><div><b>Community vegetable garden · 1.2 km</b><small>takes compost on Thursdays</small></div><button type="button" id="cGive">Give it to the garden →</button></div>
-        <div class="ft">Sample kitchen and garden. This demo books nothing. Either way: 0 kg to landfill.</div>
+        <div class="gd"><div class="ic" aria-hidden="true">🥕</div><div><b>School vegetable garden · on site</b><small>takes compost on Thursdays</small></div><button type="button" id="cGive">Give it to the garden →</button></div>
+        <div class="ft">Sample school kitchen and garden. This demo books nothing. Either way: 0 kg to landfill.</div>
       </div>
     </div>
   </section>
 
   <section class="end" id="demo">
-    <h2 data-s2>Halve food waste by 2030. Start with your bin.</h2>
+    <h2 data-s2>Halve food waste by 2030. Start with your school's bin.</h2>
     <div class="btnrow"><a class="pill" style="background:#fff;color:#0b0d12" href="https://zerowaste-beta.vercel.app">Open the live app <i style="background:#3340ff"></i></a></div>
     <div class="soon" id="soon">
       <div>
         <span class="tag"><i></i>Coming soon</span>
         <h3>Your METRO orders, <em>in automatically.</em></h3>
-        <p>Already buying from METRO or Makro? Connect your account once and every order flows straight into Zero‑Waste Kitchen, with far more detail than a delivery note: products, prices, expiry dates, batches. No typing in deliveries, no building a product list: the AI starts from what you really buy.</p>
+        <p>School kitchen or restaurant already buying from METRO or Makro? Connect your account once and every order flows straight into Zero‑Waste Kitchen, with far more detail than a delivery note: products, prices, expiry dates, batches. No typing in deliveries, no building a product list: the AI starts from what you really buy.</p>
         <ul>
           <li><b>✓</b>Every past and new order, line by line</li>
           <li><b>✓</b>Your full product list with pack sizes</li>
@@ -962,7 +963,7 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
     </div>
   </section>
 </main>
-<footer><span>Zero‑Waste Kitchen</span><span>Built for Arbiter Hacks V1 · Rethinking Waste</span></footer>
+<footer><span>Zero‑Waste Kitchen · for school kitchens, and restaurants too</span><span>unihacks · Waste and Recycling · first built for Arbiter Hacks V1</span></footer>
 
 <script src="https://cdn.jsdelivr.net/npm/three@0.149.0/build/three.min.js"></script>
 <script>
@@ -1010,18 +1011,18 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
 
   /* ---------- story data ---------- */
   const S = [
-    { clock: "MON 23:48", label: "bananas ×6 · overripe · 0.96", cost: "–$4.00", log: ["> motion in frame · bin_02", "> classify(object) → banana ×6", "  ripeness 0.08 · mass 1.10 kg · conf 0.96", "> price @ wholesale → –$4.00", "> written to waste ledger ✓"] },
-    { clock: "MON 23:48", label: "bin cam · 5 items · 0.97", cost: "–$7.50", log: ["> bin_cam_02 · usb webcam 1080p · tablet", "> detect(frame) → 5 items", "  banana ×6 · tomato · bread · lettuce · orange", "  mass 2.05 kg · conf 0.97", "> tonight's bin → –$7.50 ✓"] },
-    { clock: "MON 23:49", label: "sync · zwk‑model", cost: "–$4.00", log: ["> sync → zwk‑cloud · 5 events", "> join(history 12w, POS, calendar)", "> forecast(bananas, 7d) → 41 pcs", "> draft order: bananas 60 → 42 (pack 6)", "> ready for review ✓"] },
-    { clock: "MON 09:00", label: "bananas ×6 · ripening · 0.93", cost: "–$4.00", log: ["> rewind −14h 48m", "> walk‑in shelf B · bunch untouched 52h", "  ripeness 0.41 · spoil risk 87%", "> cause: Saturday order +30% over use", "> flagged for next order ✓"] },
-    { clock: "SAT 06:30", label: "banana batch · fresh · 0.98", cost: "–$1.00", log: ["> rewind −2d 02h", "> delivery in · bananas 60 pcs", "> compare(deliveries 7d, waste 7d)", "  wasted 18 / 60 → 30%", "> next order: 42 pcs (pack 6) ✓"] },
-    { clock: "SAT 10:12", label: "blender · 2 bananas · 0.97", cost: "+$2.00", log: ["> ticket #2041 · banana smoothie ×2", "> stock pull · banana ×2", "  ripeness 0.97 · peak flavour", "> waste risk: low ✓"] },
-    { clock: "SAT 10:14", label: "smoothie · 420 ml · 0.99", cost: "+$5.00", log: ["> pass check · cup ×2", "> portion 420 ml · within spec", "> nothing to the bin ✓"] },
-    { clock: "SAT 10:15", label: "table 7 · served · 0.95", cost: "+$8.00", log: ["> table 7 served", "> plate return scan · leftovers 0 g", "> nothing wasted ✓"] },
-    { clock: "SAT 10:16", label: "pos · sale · 0.99", cost: "+$11.00", log: ["> POS sale · 2 × $5.50", "> revenue +$11.00", "> swing vs. bin: +$15.00 ✓"] },
+    { clock: "FRI 15:48", label: "bananas ×6 · overripe · 0.96", cost: "–$4.00", log: ["> motion in frame · bin_02", "> classify(object) → banana ×6", "  ripeness 0.08 · mass 1.10 kg · conf 0.96", "> price @ wholesale → –$4.00", "> written to waste ledger ✓"] },
+    { clock: "FRI 15:48", label: "bin cam · 5 items · 0.97", cost: "–$7.50", log: ["> bin_cam_02 · usb webcam 1080p · tablet", "> detect(frame) → 5 items", "  banana ×6 · tomato · bread · lettuce · orange", "  mass 2.05 kg · conf 0.97", "> today's bin → –$7.50 ✓"] },
+    { clock: "FRI 15:49", label: "sync · zwk‑model", cost: "–$4.00", log: ["> sync → zwk‑cloud · 5 events", "> join(history 12w, meals served, school calendar)", "> forecast(bananas, 7d) → 41 pcs", "> draft order: bananas 60 → 42 (pack 6)", "> ready for review ✓"] },
+    { clock: "FRI 09:00", label: "bananas ×6 · ripening · 0.93", cost: "–$4.00", log: ["> rewind −6h 48m", "> walk‑in shelf B · bunch untouched 52h", "  ripeness 0.41 · spoil risk 87%", "> cause: school trip Wed · order +30% over use", "> flagged for next order ✓"] },
+    { clock: "WED 06:30", label: "banana batch · fresh · 0.98", cost: "–$1.00", log: ["> rewind −2d 02h", "> delivery in · bananas 60 pcs", "> compare(deliveries 7d, waste 7d)", "  wasted 18 / 60 → 30%", "> next order: 42 pcs (pack 6) ✓"] },
+    { clock: "WED 10:12", label: "blender · 2 bananas · 0.97", cost: "+$2.00", log: ["> ticket #2041 · banana smoothie ×2", "> stock pull · banana ×2", "  ripeness 0.97 · peak flavour", "> waste risk: low ✓"] },
+    { clock: "WED 10:14", label: "smoothie · 420 ml · 0.99", cost: "+$5.00", log: ["> pass check · cup ×2", "> portion 420 ml · within spec", "> nothing to the bin ✓"] },
+    { clock: "WED 10:15", label: "table 7 · served · 0.95", cost: "+$4.00", log: ["> cafeteria table 7 served", "> plate return scan · leftovers 0 g", "> nothing wasted ✓"] },
+    { clock: "WED 10:16", label: "school café · sale · 0.99", cost: "+$5.00", log: ["> school café sale · 2 × $2.50", "> meal budget +$5.00", "> swing vs. bin: +$9.00 ✓"] },
     { clock: "EVERY YEAR", label: "food wasted · world · 1 yr", cost: "1.05B t", log: ["> world food waste · 1.05B t / yr", "> food service share · 290 Mt (28%)", "> kitchens online · scanning the slice", "> forecast orders · stop over‑buying", "> goal: landfill pile → 0 ✓"] }
   ];
-  const worth = [-4, -4, -4, -4, -1, 2, 5, 8, 11, 11];
+  const worth = [-4, -4, -4, -4, -1, 1, 2, 4, 5, 5];
   const arts = [...document.querySelectorAll(".copy article")];
   const N = arts.length;
   const hdr = document.querySelector("header"), story = $("story"), money = $("money"), clock = $("clock"), log = $("log"), logstep = $("logstep"), prog = $("prog"), mode = $("mode"), logo = $("logo");
@@ -1165,7 +1166,7 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
   let q = items.map(x => x.ai), sentAt = "";
   if ($("dpx")) {
     const box = $("dpx"), big = $("dpBig"), unit = $("dpUnit"), outs = [...box.querySelectorAll(".dprows output")], lis = [...box.querySelectorAll(".dpsc li")];
-    const units = ["data points · this kitchen · 1 week", "data points · this kitchen · 1 year", "data points · 1,000 kitchens · 1 year"];
+    const units = ["data points · this school kitchen · 1 week", "data points · this school kitchen · 1 year", "data points · 1,000 school kitchens · 1 year"];
     const show = v => v >= 1e6 ? (v / 1e6).toFixed(1) + "M" : Math.round(v).toLocaleString("en-US");
     const tween = (from, to, ms, fn) => new Promise(r => { const t0 = performance.now(); const st = now => { const k = Math.min(1, (now - t0) / ms), e = 1 - (1 - k) ** 3; fn(from + (to - from) * e); k < 1 ? requestAnimationFrame(st) : r(); }; requestAnimationFrame(st); });
     let ran = false;
@@ -1705,13 +1706,13 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
     const tablet = new R.Mesh(rounded(2.4, 1.6, .12, .08), std(0x1a1c22, .3, .4));
     const [scr] = tex(1024, 680, x => {
       x.fillStyle = "#f6f7fb"; x.fillRect(0, 0, 1024, 680);
-      x.fillStyle = "#14161d"; x.font = "500 44px Inter Tight, Arial"; x.fillText("Order #2041 · table 7", 50, 80);
+      x.fillStyle = "#14161d"; x.font = "500 44px Inter Tight, Arial"; x.fillText("School café · break time", 50, 80);
       x.font = "400 36px Inter Tight, Arial"; x.fillStyle = "#555a6b";
-      x.fillText("Banana smoothie", 50, 170); x.fillText("× 2", 620, 170); x.fillText("$11.00", 800, 170);
+      x.fillText("Banana smoothie", 50, 170); x.fillText("× 2", 620, 170); x.fillText("$5.00", 800, 170);
       x.fillRect(50, 210, 924, 2);
-      x.fillStyle = "#14161d"; x.font = "500 42px Inter Tight, Arial"; x.fillText("Total", 50, 290); x.fillText("$11.00", 790, 290);
+      x.fillStyle = "#14161d"; x.font = "500 42px Inter Tight, Arial"; x.fillText("Total", 50, 290); x.fillText("$5.00", 790, 290);
       x.fillStyle = "#1fae63"; x.beginPath(); x.roundRect ? x.roundRect(50, 380, 924, 200, 30) : x.rect(50, 380, 924, 200); x.fill();
-      x.fillStyle = "#fff"; x.font = "500 84px Inter Tight, Arial"; x.textAlign = "center"; x.fillText("Paid  +$11.00 ✓", 512, 510);
+      x.fillStyle = "#fff"; x.font = "500 84px Inter Tight, Arial"; x.textAlign = "center"; x.fillText("Paid  +$5.00 ✓", 512, 510);
     });
     scr.anisotropy = 8;
     const screen = new R.Mesh(new R.PlaneGeometry(2.24, 1.46), new R.MeshBasicMaterial({ map: scr, toneMapped: false }));
@@ -1720,7 +1721,7 @@ addEventListener("DOMContentLoaded", () => { const box = document.getElementById
     const arm = new R.Mesh(new R.CylinderGeometry(.08, .1, 1.1, 24), std(0xd0d4dc, .25, 1)); arm.position.set(-.4, .75, -.15); arm.rotation.x = .15;
     const foot = new R.Mesh(new R.CylinderGeometry(.6, .65, .08, 48), std(0xd0d4dc, .25, 1)); foot.position.set(-.4, .04, -.1);
     const printer = new R.Mesh(rounded(.9, .7, .12, .9), std(0xeceef2, .4)); printer.rotation.x = -Math.PI / 2; printer.position.set(1.55, .36, .45);
-    const [rc] = tex(256, 512, x => { x.fillStyle = "#fbfbf8"; x.fillRect(0, 0, 256, 512); x.fillStyle = "#222"; x.font = "500 26px IBM Plex Mono, monospace"; ["SAMPLE BISTRO", "", "SMOOTHIE  x2", "    $11.00", "", "PAID  $11.00", "", "THANK YOU"].forEach((l, i) => x.fillText(l, 22, 60 + i * 42)); });
+    const [rc] = tex(256, 512, x => { x.fillStyle = "#fbfbf8"; x.fillRect(0, 0, 256, 512); x.fillStyle = "#222"; x.font = "500 26px IBM Plex Mono, monospace"; ["SCHOOL CAFE", "", "SMOOTHIE  x2", "     $5.00", "", "PAID   $5.00", "", "THANK YOU"].forEach((l, i) => x.fillText(l, 22, 60 + i * 42)); });
     const paper = new R.Mesh(new R.PlaneGeometry(.6, 1.1, 1, 20), std(0xffffff, .9, 0, { map: rc, side: R.DoubleSide }));
     { const p = paper.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, .25 * (y + .55) ** 2); } paper.geometry.computeVertexNormals(); }
     paper.position.set(1.55, 1.25, .2); paper.rotation.x = -.2;
